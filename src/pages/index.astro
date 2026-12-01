@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { techStack } from '../data/techStack';
+---
+
+<BaseLayout>
+  <script is:inline slot="head">
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var serviceParam = params.get('servicio');
+      var serviceRoutes = {
+        'diseno-ui-ux': '/servicios/diseno-ui-ux',
+        'desarrollo-web': '/servicios/desarrollo-web',
+        'edicion-de-video': '/servicios/edicion-de-video',
+      };
+      if (serviceParam && serviceRoutes[serviceParam]) {
+        window.location.replace(serviceRoutes[serviceParam]);
+        return;
+      }
+
+      var hash = window.location.hash.replace(/^#/, '');
+      if (!hash) return;
+      if (hash === 'home') {
+        window.history.replaceState(null, '', '/');
+        return;
+      }
+
+      var hashRoutes = {
+        'sobre-mi': '/sobre-mi',
+        servicios: '/servicios',
+        'servicio-diseno': '/servicios/diseno-ui-ux',
+        'servicio-web': '/servicios/desarrollo-web',
+        'servicio-video': '/servicios/edicion-de-video',
+        proyectos: '/proyectos',
+        'detalle-axia': '/proyectos/axia',
+        'detalle-pablo': '/proyectos/pablo',
+        'detalle-ucm-tracker': '/proyectos/ucm-tracker',
+        'detalle-focus': '/proyectos/focus',
+        'detalle-churn': '/proyectos/churn',
+        'detalle-aisha': '/proyectos/aisha',
+        'detalle-zalostore': '/proyectos/zalostore',
+        'detalle-generador': '/proyectos/generador',
+        'detalle-inventario': '/proyectos/inventario',
+        contacto: '/contacto',
+      };
+
+      if (hashRoutes[hash]) {
+        window.location.replace(hashRoutes[hash]);
+      }
+    })();
+  </script>
+
+  <section id="home" class="page">
+    <div class="hero-wrapper">
+      <div class="hero-container">
+        <!-- Left Side: Hero Content -->
+        <div class="hero-left hero-enter">
+          <SocialLinks />
+
+          <h1 class="hero-headline">Hola, soy Gonzalo<br />Orellana👋</h1>
+
+          <p class="hero-subheadline">
+            Transformo ideas complejas en interfaces dinámicas, intuitivas y de alto rendimiento.
+            Desarrollador/Programador y editor de video freelance enfocado en crear experiencias
+            digitales fluidas y estéticas.
+          </p>
+
+          <div class="cta-group">
+            <a href="/proyectos" class="primary-cta">
+              Ver Proyectos
+              <span class="cta-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+            </a>
+
+            <a href="/sobre-mi" class="secondary-cta">
+              Saber más
+              <span class="cta-icon cta-icon-alt">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Side: Profile Photo -->
+        <div class="hero-right hero-enter delay-100">
+          <picture>
+            <source srcset="/images/Gonza-CV-.webp" type="image/webp" />
+            <img
+              src="/images/Gonza-CV-.png"
+              alt="Gonzalo Orellana"
+              class="hero-photo"
+              width="340"
+              height="340"
+              fetchpriority="high"
+            />
+          </picture>
+        </div>
+      </div>
+
+      <!-- Footer Logos Section -->
+      <div class="trusted-section hero-enter delay-200">
+        <p class="trusted-text">Stack tecnológico</p>
+        <div class="logo-carousel-wrapper">
+          <div class="logo-carousel-track">
+            <!-- Original Set -->
+            {techStack.map((tech) => (
+              <div class="carousel-item">
+                <img
+                  width={tech.width}
+                  height={tech.height}
+                  src={tech.src}
+                  alt={tech.alt}
+                  class={tech.className}
+                />
+                <span>{tech.name}</span>
+              </div>
+            ))}
+            <!-- Cloned Set for Infinite Loop -->
+            {techStack.map((tech) => (
+              <div class="carousel-item" aria-hidden="true">
+                <img
+                  width={tech.width}
+                  height={tech.height}
+                  src={tech.src}
+                  alt=""
+                  class={tech.className}
+                />
+                <span>{tech.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

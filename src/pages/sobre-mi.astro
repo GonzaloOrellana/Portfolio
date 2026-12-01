@@ -1,0 +1,290 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { techStack } from '../data/techStack';
+import { stats, courses, experiences, testimonials } from '../data/about';
+---
+
+<BaseLayout
+  title="Sobre Mí | Gonzalo Orellana"
+  description="Conocé mi formación, experiencia laboral, stack tecnológico y testimonios de clientes."
+  ogTitle="Sobre Mí | Gonzalo Orellana"
+  ogDescription="Desarrollador & UI/UX Designer. Ayudo a emprendedores a tener presencia online profesional mientras desarrollo mi carrera en IT."
+>
+  <section id="sobre-mi" class="page">
+    <div class="about-wrapper">
+      <div class="about-header">
+        <h1 class="about-title">Sobre Mí</h1>
+      </div>
+
+      <div class="about-grid">
+        <!-- Columna Izquierda: Perfil Fijo -->
+        <div class="about-profile reveal-left">
+          <img
+            decoding="async"
+            src="/images/Gonza-CV-.webp"
+            alt="Gonzalo Orellana"
+            class="about-profile-img"
+            width="160"
+            height="160"
+          />
+          <div class="about-profile-info">
+            <h3>Gonzalo Orellana</h3>
+            <span class="role">Desarrollador & UI/UX Designer</span>
+            <p class="about-bio">
+              Ayudo a emprendedores a tener presencia online profesional mientras desarrollo mi carrera en IT
+            </p>
+            <SocialLinks style="margin-top: 16px;" />
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Contenido Scroll -->
+        <div class="about-content">
+          <!-- Estadísticas -->
+          <div class="stats-row">
+            {stats.map((stat) => (
+              <div class:list={['stat-card', 'reveal-scale', stat.delayClass]}>
+                <span
+                  class="stat-num"
+                  data-target={stat.target}
+                  data-prefix={stat.prefix}
+                  data-suffix={stat.suffix}
+                >
+                  {stat.initial}
+                </span>
+                <span class="stat-label">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <!-- Educación y Formación -->
+          <div class="about-panel reveal-up">
+            <h4>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              </svg>
+              Educación y Formación
+            </h4>
+            <div class="experience-list">
+              <!-- Carrera Universitaria -->
+              <div class="exp-item">
+                <div class="exp-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                  </svg>
+                </div>
+                <div class="exp-content">
+                  <div class="exp-header">
+                    <span class="exp-title">Lic. en Gestión de Tecnología de la Información</span>
+                    <span class="exp-date">Cursando actualmente</span>
+                  </div>
+                  <div class="exp-company">UADE (Universidad Argentina de la Empresa)</div>
+                  <p class="exp-desc">
+                    Carrera universitaria orientada al ámbito corporativo. Desarrollo integral de habilidades
+                    tecnológicas avanzadas junto a capacidades sólidas en gestión, diseño y estrategias IT para
+                    liderar la evolución de las empresas.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Cursos y Certificaciones -->
+              <div class="exp-item">
+                <div class="exp-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 17 10 11 4 5"></polyline>
+                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                  </svg>
+                </div>
+                <div class="exp-content courses-accordion">
+                  <button
+                    class="courses-toggle"
+                    id="courses-toggle-btn"
+                    aria-expanded="false"
+                    aria-controls="courses-list"
+                  >
+                    <div class="courses-toggle-left">
+                      <span class="exp-title">Cursos y Certificaciones</span>
+                      <span class="courses-count">{courses.length} cursos completados</span>
+                    </div>
+                    <svg class="courses-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <div class="courses-list" id="courses-list">
+                    {courses.map((course) => (
+                      <div class="course-entry">
+                        <div class="course-info">
+                          <span class="course-name">{course.name}</span>
+                          <span class="course-meta">{course.meta}</span>
+                        </div>
+                        {course.certificates && course.certificates.length === 1 && (
+                          <a
+                            href={course.certificates[0].href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="course-cert-link"
+                            title={course.certificates[0].title}
+                            aria-label={course.certificates[0].ariaLabel}
+                          >
+                            <svg width="16" height="16" aria-hidden="true">
+                              <use href="#icon-cert"></use>
+                            </svg>
+                          </a>
+                        )}
+                        {course.certificates && course.certificates.length > 1 && (
+                          <div class="course-cert-multi">
+                            {course.certificates.map((cert) => (
+                              <a
+                                href={cert.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="course-cert-link"
+                                title={cert.title}
+                                aria-label={cert.ariaLabel}
+                              >
+                                <svg width="16" height="16" aria-hidden="true">
+                                  <use href="#icon-cert"></use>
+                                </svg>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experiencia Laboral -->
+          <div class="about-panel reveal-up">
+            <h4>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+              Experiencia Laboral
+            </h4>
+            <div class="experience-list">
+              {experiences.map((exp) => (
+                <div class="exp-item">
+                  <div class="exp-icon">
+                    {exp.icon === 'monitor' && (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h20"></path>
+                        <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path>
+                        <path d="m7 21 5-5 5 5"></path>
+                      </svg>
+                    )}
+                    {exp.icon === 'code' && (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                      </svg>
+                    )}
+                    {exp.icon === 'video' && (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                      </svg>
+                    )}
+                  </div>
+                  <div class="exp-content">
+                    <div class="exp-header">
+                      <span class="exp-title">{exp.title}</span>
+                      <span class="exp-date">{exp.date}</span>
+                    </div>
+                    <div class="exp-company">{exp.company}</div>
+                    <p class="exp-desc">{exp.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Stack Tecnológico -->
+          <div class="about-panel reveal-up">
+            <h4>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              Stack & Herramientas
+            </h4>
+            <div class="tech-bubbles">
+              {techStack.map((tech) => (
+                <div class="tech-bubble">
+                  <img
+                    decoding="async"
+                    loading="lazy"
+                    src={tech.src}
+                    width={tech.width}
+                    height={tech.height}
+                    alt={tech.alt}
+                    class={tech.className}
+                  />
+                  {' '}
+                  {tech.name}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Testimonios de Clientes -->
+          <div class="about-panel reveal-up">
+            <h4>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+              Lo que dicen mis clientes
+            </h4>
+            <div class="testimonials-slider">
+              {testimonials.map((t) => (
+                <div class="testimonial-card">
+                  <div
+                    class="testimonial-author-avatar-placeholder"
+                    style="overflow: hidden; padding: 0; background: none; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);"
+                  >
+                    <img
+                      decoding="async"
+                      loading="lazy"
+                      src={t.avatar}
+                      alt={t.name}
+                      width="48"
+                      height="48"
+                      style="width: 100%; height: 100%; object-fit: cover;"
+                    />
+                  </div>
+                  <div class="testimonial-content">
+                    <p class="testimonial-text">{t.text}</p>
+                    <div class="testimonial-author-info">
+                      <span class="testimonial-author-name">{t.name}</span>
+                      <span class="testimonial-author-role">{t.role}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- CTA Section -->
+          <div class="modern-cta-card reveal-up">
+            <h3>¿Tenés un proyecto en mente?</h3>
+            <p>Si necesitás dar presencia digital a tu marca o negocio, hablemos.</p>
+            <a href="/contacto" class="modern-cta-btn">
+              Hablemos de tu proyecto
+              <span class="modern-cta-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

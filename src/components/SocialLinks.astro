@@ -1,0 +1,54 @@
+---
+interface Props {
+  style?: string;
+}
+
+const { style } = Astro.props;
+---
+
+<div class="social-links" style={style}>
+  <a
+    href="https://www.instagram.com/gonzaorellana._/"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="social-icon"
+    aria-label="Instagram"
+  >
+    <svg aria-hidden="true">
+      <use href="#icon-instagram"></use>
+    </svg>
+  </a>
+  <a
+    href="https://github.com/GonzaloOrellana"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="social-icon"
+    aria-label="GitHub"
+  >
+    <svg aria-hidden="true">
+      <use href="#icon-github"></use>
+    </svg>
+  </a>
+  <a
+    href="https://www.linkedin.com/in/gonzalo-jesus-orellana/"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="social-icon"
+    aria-label="LinkedIn"
+  >
+    <svg aria-hidden="true">
+      <use href="#icon-linkedin"></use>
+    </svg>
+  </a>
+  <a
+    href="https://www.tiktok.com/@zaloedits"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="social-icon"
+    aria-label="TikTok"
+  >
+    <svg aria-hidden="true">
+      <use href="#icon-tiktok"></use>
+    </svg>
+  </a>
+</div>

@@ -1,0 +1,68 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout
+  id="detalle-inventario"
+  title="Inventario Personal"
+  description="Aplicación de escritorio para gestión de inventario personal, que evolucionó de un trabajo práctico académico en terminal a una app completa con interfaz gráfica."
+  tags={[
+    { label: 'Python & PySide6' },
+    { label: 'Académico', accent: true },
+  ]}
+  metaItems={[
+    { label: 'Tecnología', value: 'Python & PySide6' },
+    { label: 'Categoría', value: 'App de Escritorio' },
+    { label: 'Tipo', value: 'Académico & Personal' },
+  ]}
+  metaLinks={[
+    { href: 'https://github.com/GonzaloOrellana/Inventario-personal-phyton-pyside6', label: 'Ver en GitHub' },
+  ]}
+  ctaTitle="¿Te interesa ver más proyectos?"
+  ctaDesc="Explorá mis otros trabajos o contactame para colaborar juntos."
+>
+  <div class="pdetail-image reveal-scale delay-200">
+    <img decoding="async" src="/images/mockups/inventario-personal-2.webp" alt="Inventario Personal - Vista" />
+  </div>
+
+  <div class="pdetail-content reveal-up">
+    <h3>El Origen</h3>
+    <p>
+      Este proyecto comenzó como un trabajo práctico del curso de Análisis de Datos con Python. La versión inicial era
+      un programa que solo podía ejecutarse desde la terminal, pero decidí llevarlo más allá y transformarlo en una
+      aplicación de escritorio completa con interfaz gráfica utilizando PySide6.
+    </p>
+  </div>
+
+  <div class="pdetail-content reveal-up">
+    <h3>La Evolución</h3>
+    <p>
+      La aplicación permite gestionar un inventario personal de forma visual e intuitiva: agregar productos, editarlos,
+      eliminarlos y realizar búsquedas. La migración de terminal a interfaz gráfica representó un salto significativo en
+      complejidad, implicando el diseño de ventanas, tablas interactivas, formularios y manejo de eventos, todo
+      construido con Python y PySide6.
+    </p>
+    <p>Podés explorar el código fuente completo y la documentación del proyecto en el repositorio de GitHub.</p>
+  </div>
+
+  <div class="pdetail-highlights reveal-up">
+    <div class="pdetail-highlight">
+      <h4>De Terminal a GUI</h4>
+      <p>Evolución de un script de consola a una aplicación de escritorio completa con interfaz gráfica profesional.</p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>PySide6</h4>
+      <p>
+        Uso del framework Qt para Python, con ventanas, tablas interactivas y formularios dinámicos para la gestión de
+        datos.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Superación Académica</h4>
+      <p>
+        Un proyecto que trascendió el ámbito del aula, demostrando iniciativa propia y capacidad de llevar una idea al
+        siguiente nivel.
+      </p>
+    </div>
+  </div>
+</ProjectLayout>

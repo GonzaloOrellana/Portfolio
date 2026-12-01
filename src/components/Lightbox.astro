@@ -1,0 +1,25 @@
+<!-- Image & Video Lightbox Modal -->
+<div
+  id="image-lightbox"
+  class="lightbox-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Vista previa ampliada"
+  aria-hidden="true"
+  transition:persist="image-lightbox"
+>
+  <div class="lightbox-backdrop"></div>
+  <div class="lightbox-content">
+    <button class="lightbox-close" aria-label="Cerrar vista previa">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="lightbox-image-wrapper">
+      <img id="lightbox-img" src="" alt="Vista ampliada" />
+      <video id="lightbox-video" autoplay loop muted playsinline controls hidden></video>
+    </div>
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+</div>

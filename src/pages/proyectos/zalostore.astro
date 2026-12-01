@@ -1,0 +1,79 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout
+  id="detalle-zalostore"
+  title="ZaloStore"
+  description="Tienda online propia para la venta de presets de corrección de color para After Effects, nacida de una comunidad de más de 30.000 seguidores en TikTok."
+  tags={[
+    { label: 'E-commerce' },
+    { label: 'Impacto Real', accent: true },
+  ]}
+  metaItems={[
+    { label: 'Servicio', value: 'Diseño & Desarrollo E-commerce' },
+    { label: 'Categoría', value: 'Tienda Online' },
+    { label: 'Cliente', value: 'Proyecto Personal - Zalo' },
+  ]}
+  metaLinks={[
+    { href: 'https://zalostore.vercel.app/', label: 'Visitar Tienda' },
+  ]}
+  ctaTitle="¿Querés vender productos digitales?"
+  ctaDesc="Si necesitás un e-commerce para tu marca o proyecto, hablemos."
+>
+  <div class="pdetail-image reveal-scale delay-200">
+    <img decoding="async" src="/images/mockups/zalostore-2.webp" alt="ZaloStore - Vista Principal" />
+  </div>
+
+  <div class="pdetail-content reveal-up">
+    <h3>El Origen</h3>
+    <p>
+      ZaloStore nació como un proyecto personal impulsado por mi comunidad. Con más de 30.000 seguidores en TikTok bajo
+      mi cuenta Zalo, muchos de mis seguidores me escribían constantemente preguntando cómo lograba ciertos resultados
+      de imagen y color en mis ediciones de video. A partir de esa demanda real, surgió la idea de crear y vender mis
+      propios presets de corrección de color para After Effects.
+    </p>
+  </div>
+
+  <div class="pdetail-content reveal-up">
+    <h3>La Solución</h3>
+    <p>
+      Diseñé y desarrollé un e-commerce completo donde los usuarios pueden explorar el catálogo de presets, ver
+      previsualizaciones del antes y después de cada ajuste, y comprarlos de forma segura. Para procesar los pagos,
+      integré la API de Lemon Squeezy, lo que permite que, una vez completada la transacción, el cliente acceda
+      automáticamente a la descarga del preset adquirido.
+    </p>
+    <p>
+      El sitio fue construido con foco en la velocidad, la experiencia de compra fluida y un diseño visual que refleja
+      la identidad de la marca Zalo.
+    </p>
+  </div>
+
+  <div class="pdetail-image reveal-scale delay-200">
+    <img decoding="async" loading="lazy" src="/images/mockups/zalostore-3.webp" alt="ZaloStore - Vista de Producto" />
+  </div>
+
+  <div class="pdetail-highlights reveal-up">
+    <div class="pdetail-highlight">
+      <h4>Integración de Pagos</h4>
+      <p>
+        Pasarela de pagos con Lemon Squeezy que habilita la descarga automática del producto digital tras la compra
+        exitosa.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Comunidad como Motor</h4>
+      <p>
+        Un proyecto que nació de una audiencia real de +30K seguidores, convirtiendo la demanda orgánica en un producto
+        monetizable.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Resultado</h4>
+      <p>
+        Una tienda online funcional que convierte seguidores en clientes, con un flujo de compra intuitivo de principio
+        a fin.
+      </p>
+    </div>
+  </div>
+</ProjectLayout>

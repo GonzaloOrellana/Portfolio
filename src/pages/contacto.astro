@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contacto | Gonzalo Orellana"
+  description="¿Tenés un proyecto en mente? Enviame un mensaje y te responderé lo antes posible."
+  ogTitle="Contacto | Gonzalo Orellana"
+  ogDescription="Contactame para tu próximo proyecto de desarrollo web, diseño UI/UX o edición de video."
+>
+  <section id="contacto" class="page">
+    <div class="contact-wrapper">
+      <div class="contact-header reveal-up">
+        <h1 class="contact-title">Contacta Conmigo</h1>
+        <p class="contact-subtitle">
+          ¿Tienes un proyecto en mente? Envíame un mensaje y te responderé lo antes posible.
+        </p>
+      </div>
+
+      <div class="contact-content">
+        <!-- Formulario de Contacto (Izquierda) -->
+        <div class="contact-form-container reveal-left delay-100">
+          <form class="contact-form" action="https://formspree.io/f/xgvnpygn" method="POST">
+            <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="form-row">
+              <div class="form-group">
+                <input type="text" name="name" class="form-input" placeholder="Nombre completo" required />
+              </div>
+              <div class="form-group">
+                <input type="tel" name="phone" class="form-input" placeholder="Número de teléfono" />
+              </div>
+            </div>
+            <div class="form-group">
+              <input type="email" name="email" class="form-input" placeholder="Correo electrónico" required />
+            </div>
+            <div class="form-group">
+              <input type="text" name="subject" class="form-input" placeholder="Asunto del proyecto" />
+            </div>
+            <div class="form-group">
+              <textarea name="message" class="form-input form-textarea" placeholder="Escribe tu mensaje aquí..." rows="5" required></textarea>
+            </div>
+            <button type="submit" class="contact-submit-btn">
+              Enviar mensaje
+            </button>
+            <div id="contact-form-status" class="form-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <!-- Información de Contacto (Derecha) -->
+        <div class="contact-info-container">
+          <div class="contact-info-card reveal-right delay-100">
+            <div class="info-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Teléfono</span>
+              <span class="info-value">+54 11 21786870</span>
+            </div>
+          </div>
+
+          <div class="contact-info-card reveal-right delay-200">
+            <div class="info-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Email</span>
+              <span class="info-value">gonzaorellanajob@gmail.com</span>
+            </div>
+          </div>
+
+          <div class="contact-info-card reveal-right delay-300">
+            <div class="info-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Ubicación</span>
+              <span class="info-value">Buenos Aires, Argentina</span>
+            </div>
+          </div>
+
+          <div class="contact-info-card reveal-right delay-400">
+            <div class="info-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Horarios</span>
+              <span class="info-value">Lun - Vie: 09:00 - 18:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

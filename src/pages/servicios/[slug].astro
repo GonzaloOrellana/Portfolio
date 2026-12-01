@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { services, type ServiceItem } from '../../data/services';
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: ServiceItem;
+}
+
+const { service } = Astro.props;
+---
+
+<BaseLayout
+  title={`${service.name} | Servicios — Gonzalo Orellana`}
+  description={service.subtitle}
+  ogTitle={`${service.name} | Gonzalo Orellana`}
+  ogDescription={service.subtitle}
+>
+  <section id={service.id} class="page">
+    <div class="sdetail-wrapper">
+      <a href="/servicios" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Volver a Servicios
+      </a>
+
+      <div class="sdetail-hero">
+        <div class="sdetail-icon">
+          {service.icon === 'design' && (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 12 12 17 22 12"></polyline>
+              <polyline points="2 17 12 22 22 17"></polyline>
+            </svg>
+          )}
+          {service.icon === 'web' && (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          )}
+          {service.icon === 'video' && (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"></polygon>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+            </svg>
+          )}
+        </div>
+        <h1 class="sdetail-title">{service.name}</h1>
+        <p class="sdetail-subtitle">{service.subtitle}</p>
+        {service.tiktokUrl && (
+          <div style="margin-top: 8px;">
+            <a href={service.tiktokUrl} target="_blank" rel="noopener noreferrer" class="secondary-cta">
+              Ver edits en TikTok
+              <span class="cta-icon cta-icon-alt" style="background: transparent; color: #111;">
+                <svg role="img" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <title>TikTok</title>
+                  <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        )}
+      </div>
+
+      <div class="sdetail-body">
+        <div class="sdetail-panel reveal-up">
+          <h4>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Qué incluye
+          </h4>
+          <ul class="sdetail-list">
+            {service.includes.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="sdetail-panel reveal-up">
+          <h4>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Mi proceso
+          </h4>
+          <div class="sdetail-steps">
+            {service.steps.map((step) => (
+              <div class="sdetail-step">
+                <span class="step-num">{step.num}</span>
+                <div>
+                  <strong>{step.title}</strong>
+                  <p>{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {service.tools && (
+          <div class="sdetail-panel sdetail-tools reveal-up">
+            <h4>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              Herramientas
+            </h4>
+            <div class="tech-bubbles">
+              {service.tools.map((tool) => (
+                <div class="tech-bubble">
+                  <img decoding="async" loading="lazy" src={tool.src} width="24" height="24" alt={tool.alt} />
+                  {' '}
+                  {tool.name}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {service.shorts && (
+          <div class="sdetail-panel sdetail-portfolio reveal-up">
+            <h4>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+              Mis Ediciones
+            </h4>
+            <div class="shorts-carousel">
+              <div class="shorts-slider">
+                {service.shorts.map((short) => (
+                  <div
+                    class="short-wrapper"
+                    role="button"
+                    tabindex="0"
+                    aria-label={short.ariaLabel}
+                    data-video-src={short.videoSrc}
+                  >
+                    <img
+                      decoding="async"
+                      loading="lazy"
+                      src={short.thumbnail}
+                      alt={short.thumbnailAlt}
+                      class="short-thumbnail"
+                    />
+                    <div class="play-button-overlay">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div class="shorts-controls">
+                <button class="shorts-control-btn prev" aria-label="Anterior">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                  </svg>
+                </button>
+                <button class="shorts-control-btn next" aria-label="Siguiente">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="modern-cta-card reveal-up">
+        <h3>¿Tenés un proyecto en mente?</h3>
+        <p>{service.ctaDesc}</p>
+        <a href="/contacto" class="modern-cta-btn">
+          Hablemos de tu proyecto
+          <span class="modern-cta-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

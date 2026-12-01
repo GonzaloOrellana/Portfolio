@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+---
+
+<BaseLayout
+  title="404 - Página no encontrada | Gonzalo Orellana"
+  description="Página no encontrada."
+  bodyClass="page-404"
+  noindex={true}
+>
+  <div class="not-found-wrapper">
+    <img src="/images/404-bg.webp" alt="404" class="error-404-image" />
+    <p class="not-found-text">Página no encontrada</p>
+  </div>
+
+  <!-- Bottom fixed elements specific to 404 design -->
+  <div class="bottom-elements">
+    <SocialLinks style="margin: 0; pointer-events: auto;" />
+    <!-- Estrella blanca / destello -->
+    <div class="star-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 0C12 6.62742 17.3726 12 24 12C17.3726 12 12 17.3726 12 24C12 17.3726 6.62742 12 0 12C6.62742 12 12 6.62742 12 0Z" fill="white" />
+      </svg>
+    </div>
+  </div>
+</BaseLayout>

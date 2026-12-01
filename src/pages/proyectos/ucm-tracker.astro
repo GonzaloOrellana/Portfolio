@@ -1,0 +1,145 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout
+  id="detalle-ucm-tracker"
+  title="UCM Tracker"
+  description="Aplicación web full-stack para seguir el progreso de visualización del Universo Cinematográfico de Marvel, con sincronización en la nube y una base real de usuarios activos."
+  tags={[
+    { label: 'App Web' },
+    { label: 'Impacto Real', accent: true },
+  ]}
+  metaItems={[
+    { label: 'Servicio', value: 'Diseño & Desarrollo Full-Stack' },
+    { label: 'Categoría', value: 'Web App / Entretenimiento' },
+    { label: 'Cliente', value: 'Proyecto Personal' },
+  ]}
+  metaLinks={[
+    { href: 'https://ucmtracker.vercel.app/', label: 'Visitar Sitio' },
+    { href: 'https://github.com/GonzaloOrellana/UCM-Tracker', label: 'Ver en GitHub' },
+  ]}
+  ctaTitle="¿Tenés un proyecto similar en mente?"
+  ctaDesc="Si necesitás una aplicación web moderna, escalable y con foco en UX, hablemos."
+>
+  <!-- Imagen Principal -->
+  <div class="pdetail-image reveal-scale delay-200">
+    <img decoding="async" src="/images/mockups/mockup-ucm-tracker.webp" alt="UCM Tracker - Vista Principal" />
+  </div>
+
+  <!-- Origen y Desafío -->
+  <div class="pdetail-content reveal-up">
+    <h3>Origen y Desafío</h3>
+    <p>
+      Marvel Tracker nació como un regalo personal para mi novia: una forma simple de saber qué películas y series del
+      UCM ya había visto y en qué orden verlas para entender la cronología completa. Lo que empezó como una herramienta
+      a medida terminó circulando en redes sociales después de que ella la compartiera públicamente respondiendo una
+      consulta en X (Twitter) y de un día para el otro pasé de tener una app personal a una aplicación con usuarios
+      reales, desconocidos, dependiendo de que funcionara bien (actualmente más de 250 usuarios).
+    </p>
+  </div>
+
+  <!-- La Solución -->
+  <div class="pdetail-content reveal-up">
+    <h3>La Solución</h3>
+    <p>
+      Desarrollé una aplicación completa con autenticación real (Supabase Auth), sincronización de progreso entre
+      dispositivos, y un sistema de selección de avatares con personajes del UCM organizados por categorías. Ante el
+      crecimiento inesperado de usuarios, tuve que resolver en producción: cumplimiento con la Ley 25.326 de Protección
+      de Datos de Argentina (política de privacidad, términos de uso, consentimiento de cookies), automatización de
+      infraestructura (un workflow de GitHub Actions para mantener activo el backend en el plan gratuito de Supabase), y
+      una experiencia de usuario cuidada con animaciones fluidas en cada interacción.
+    </p>
+  </div>
+
+  <!-- Imágenes 2 y 3 (Lado a lado) -->
+  <div class="pdetail-images-2col reveal-scale delay-200">
+    <div class="pdetail-image-card">
+      <img
+        decoding="async"
+        loading="lazy"
+        src="/images/mockups/mockup-ucm-tracker-1.webp"
+        alt="UCM Tracker - Vistas Móviles y Perfil"
+      />
+    </div>
+    <div class="pdetail-image-card">
+      <img
+        decoding="async"
+        loading="lazy"
+        src="/images/mockups/mockup-ucm-tracker-2.webp"
+        alt="UCM Tracker - Detalle de Producción"
+      />
+    </div>
+  </div>
+
+  <!-- Características Clave -->
+  <div class="pdetail-content reveal-up">
+    <h3>Características Clave</h3>
+  </div>
+
+  <div class="pdetail-highlights-2 reveal-up">
+    <div class="pdetail-highlight">
+      <h4>Seguimiento por Fases</h4>
+      <p>
+        Progreso visual organizado por las 6 fases del UCM, con cálculo automático de qué producciones ya se estrenaron.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Perfiles Personalizados</h4>
+      <p>Selector de avatar estilo Netflix con más de 35 personajes, sincronizado en la nube entre dispositivos.</p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Próximos Estrenos</h4>
+      <p>
+        Sección dedicada que se actualiza sola — cuando una producción se estrena, pasa automáticamente al catálogo
+        principal.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Sincronización en la Nube</h4>
+      <p>
+        Progreso, favoritos y calificaciones guardados en tiempo real — entrás desde el celular o la compu y todo está
+        exactamente donde lo dejaste.
+      </p>
+    </div>
+  </div>
+
+  <!-- Arquitectura Tecnológica -->
+  <div class="pdetail-content reveal-up">
+    <h3>Arquitectura Tecnológica</h3>
+  </div>
+
+  <div class="pdetail-highlights reveal-up">
+    <div class="pdetail-highlight">
+      <h4>Frontend</h4>
+      <p>React 18 + TypeScript + Vite, con Tailwind CSS y animaciones fluidas con Framer Motion.</p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Backend & Datos</h4>
+      <p>
+        Supabase (PostgreSQL) para autenticación, sincronización en tiempo real y almacenamiento de progreso de usuario.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Infraestructura</h4>
+      <p>Desplegado en Vercel, con automatización vía GitHub Actions para mantener el uptime del backend.</p>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div class="pdetail-content reveal-up">
+    <h3>Resultado</h3>
+    <p>
+      <strong>Impacto real:</strong> La app pasó de ser un proyecto personal a tener una base activa de usuarios reales
+      sin planificación previa.
+    </p>
+    <p>
+      <strong>Producción sin downtime:</strong> Resolví requisitos legales y de infraestructura sobre la marcha, sin
+      interrumpir el servicio.
+    </p>
+    <p>
+      <strong>Experiencia pulida:</strong> Cada interacción (login, selección de avatar, apertura de detalle) tiene
+      animaciones cuidadas pensadas para sentirse premium.
+    </p>
+  </div>
+</ProjectLayout>

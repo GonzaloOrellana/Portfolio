@@ -1,0 +1,115 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout
+  id="detalle-pablo"
+  title="Pablo Gago"
+  description="Rediseño de la web de un kinesiólogo: una landing page que transmite confianza y lleva al paciente a reservar su turno por WhatsApp."
+  tags={[
+    { label: 'Landing Page' },
+    { label: 'Rediseño', accent: true },
+  ]}
+  metaItems={[
+    { label: 'Servicio', value: 'Diseño UX/UI & Desarrollo Web' },
+    { label: 'Categoría', value: 'Landing Page' },
+    { label: 'Cliente', value: 'Pablo Gago - Kinesiólogo' },
+    { label: 'Herramientas', value: 'Figma · Astro' },
+  ]}
+  metaLinks={[
+    { href: 'https://pablo-gago.vercel.app/', label: 'Visitar Sitio' },
+  ]}
+  ctaTitle="¿Necesitás una web para tu profesión?"
+  ctaDesc="Si querés transmitir confianza y profesionalismo online, hablemos."
+>
+  <div class="pdetail-image reveal-scale delay-200">
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="metadata"
+      poster="/images/webpablo/video-webPablo-poster.webp"
+      aria-label="Recorrido del sitio de Pablo Gago"
+    >
+      <source src="/images/webpablo/video-webPablo-opt.webm" type="video/webm" />
+      <source src="/images/webpablo/video-webPablo-opt.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <div class="pdetail-content reveal-up">
+    <h3>El Desafío</h3>
+    <p>
+      Pablo se contactó conmigo con una necesidad muy clara: quería presencia web para que las personas que llegaban a
+      él por recomendación pudieran conocerlo antes de la primera consulta. La primera versión cumplía ese objetivo,
+      pero se sentía genérica y no reflejaba su nivel profesional. El desafío del rediseño fue que en pocos segundos se
+      entienda quién es, qué trata y cómo pedir un turno.
+    </p>
+  </div>
+
+  <div class="pdetail-content reveal-up">
+    <h3>La Solución</h3>
+    <p>
+      Rediseñé el sitio desde cero. Primero lo diseñé en Figma, con versiones para escritorio, tablet y celular, y
+      después lo desarrollé en Astro. El recorrido responde lo que un paciente necesita saber antes de la primera
+      consulta: quién es Pablo, qué servicios ofrece, qué opinan sus pacientes, cómo es el consultorio y cómo llegar.
+      Cada botón lleva directo a WhatsApp para reservar el turno.
+    </p>
+    <p>
+      Para que la experiencia se sienta cuidada sumé animaciones con propósito: un resplandor celeste que se expande con
+      el scroll, textos que se revelan letra por letra y una galería del consultorio que se arma como un rompecabezas.
+      Todo respeta la preferencia de movimiento reducido del sistema.
+    </p>
+  </div>
+
+  <div class="pdetail-image reveal-scale delay-200">
+    <img
+      decoding="async"
+      loading="lazy"
+      src="/images/webpablo/3-pantallas.webp"
+      alt="Secciones de servicios, testimonios y ubicación del sitio de Pablo Gago en tres monitores"
+    />
+  </div>
+
+  <div class="pdetail-images-2col reveal-scale delay-200">
+    <div class="pdetail-image-card">
+      <img
+        decoding="async"
+        loading="lazy"
+        src="/images/webpablo/laptop.webp"
+        alt="Sitio de Pablo Gago en una laptop"
+      />
+    </div>
+    <div class="pdetail-image-card">
+      <img
+        decoding="async"
+        loading="lazy"
+        src="/images/webpablo/celular.webp"
+        alt="Versión celular del sitio de Pablo Gago"
+      />
+    </div>
+  </div>
+
+  <div class="pdetail-highlights reveal-up">
+    <div class="pdetail-highlight">
+      <h4>Confianza Digital</h4>
+      <p>
+        Cada sección fue pensada para que el paciente sienta seguridad sobre quién es Pablo y cómo es su consultorio.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Movimiento con propósito</h4>
+      <p>
+        Animaciones suaves que guían la lectura sin distraer, y que se desactivan si el usuario prefiere menos
+        movimiento.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h4>Resultado</h4>
+      <p>
+        Pablo pasó de depender exclusivamente del boca a boca a tener una presencia digital profesional que refuerza su
+        reputación desde el primer contacto.
+      </p>
+    </div>
+  </div>
+</ProjectLayout>

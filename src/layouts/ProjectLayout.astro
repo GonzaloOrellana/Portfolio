@@ -1,0 +1,112 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Tag {
+  label: string;
+  accent?: boolean;
+}
+
+interface MetaItem {
+  label: string;
+  value: string;
+}
+
+interface MetaLink {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  title: string;
+  description: string;
+  tags: Tag[];
+  metaItems: MetaItem[];
+  metaLinks?: MetaLink[];
+  ctaTitle: string;
+  ctaDesc: string;
+  ogImage?: string;
+}
+
+const {
+  id,
+  title,
+  description,
+  tags,
+  metaItems,
+  metaLinks = [],
+  ctaTitle,
+  ctaDesc,
+  ogImage,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} | Proyectos — Gonzalo Orellana`}
+  description={description}
+  ogTitle={`${title} — Gonzalo Orellana`}
+  ogDescription={description}
+  ogImage={ogImage}
+>
+  <section id={id} class="page">
+    <div class="pdetail-wrapper">
+      <a href="/proyectos" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Volver a Proyectos
+      </a>
+
+      <!-- Hero Header (2 columnas) -->
+      <div class="pdetail-hero reveal-up">
+        <div class="pdetail-hero-left">
+          <div class="pdetail-tags">
+            {tags.map((tag) => (
+              <span class:list={['pdetail-tag', { 'pdetail-tag-accent': tag.accent }]}>
+                {tag.label}
+              </span>
+            ))}
+          </div>
+          <h1 class="pdetail-title">{title}</h1>
+          <p class="pdetail-desc">{description}</p>
+        </div>
+
+        <div class="pdetail-meta">
+          {metaItems.map((item) => (
+            <div class="pdetail-meta-item">
+              <span class="pdetail-meta-label">{item.label}</span>
+              <span class="pdetail-meta-value">{item.value}</span>
+            </div>
+          ))}
+          {metaLinks.map((link) => (
+            <a href={link.href} target="_blank" rel="noopener noreferrer" class="pdetail-meta-link">
+              {link.label}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <slot />
+
+      <!-- CTA Section -->
+      <div class="pdetail-cta-section reveal-up">
+        <h3>{ctaTitle}</h3>
+        <p>{ctaDesc}</p>
+        <a href="/contacto" class="sdetail-cta">
+          Hablemos de tu proyecto
+          <span class="cta-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
