@@ -3543,6 +3543,211 @@ body {
   }
 }
 
+/* ========== INTRO ZOOM (FIRST VISIT TO HOME) ==========
+   Paso 1 (0.1s – 2.0s): de lejos (escala 0.55) los elementos emergen
+          "de una nube": desenfoque que se disipa + fundido + deslizamiento suave
+          El carrusel es lo último: aparece lento (1.3s – 2.9s)
+   Paso 2 (3.0s – 4.8s): zoom suave y lento hasta tamaño real
+   Paso 3: página normal (la clase .intro se quita a los 5.1s)           */
+html.intro {
+  overflow: hidden;
+}
+
+/* Contenido y navbar: quietos de lejos y luego el zoom */
+html.intro .app-container {
+  transform-origin: 50% 50vh;
+  will-change: transform;
+  animation: introZoom 1.8s 3s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+/* Navbar: nace como un círculo (con "GO") y se abre hacia la derecha.
+   --nav-h y --nav-brand-shift los mide el script de intro en BaseLayout. */
+html.intro .navbar {
+  transform-origin: 50% calc(50vh - clamp(12px, 2vh, 18px));
+  will-change: transform, opacity, filter, clip-path;
+  animation:
+    introZoom 1.8s 3s cubic-bezier(0.65, 0, 0.35, 1) backwards,
+    introCloud 0.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    introNavOpen 1s 0.8s cubic-bezier(0.76, 0, 0.24, 1) backwards;
+}
+
+/* "GO" centrado dentro del círculo y vuelve a su sitio al abrirse */
+html.intro .navbar-brand {
+  animation: introNavBrand 1s 0.8s cubic-bezier(0.76, 0, 0.24, 1) backwards;
+}
+
+/* Las opciones aparecen en cascada a medida que se abre */
+html.intro .navbar-links li,
+html.intro .navbar-cta,
+html.intro .hamburger-btn {
+  animation: introNavItem 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html.intro .navbar-links li:nth-child(1) { animation-delay: 1.0s; }
+html.intro .navbar-links li:nth-child(2) { animation-delay: 1.1s; }
+html.intro .navbar-links li:nth-child(3) { animation-delay: 1.2s; }
+html.intro .navbar-links li:nth-child(4) { animation-delay: 1.3s; }
+html.intro .navbar-cta { animation-delay: 1.4s; }
+html.intro .hamburger-btn { animation-delay: 1.3s; }
+
+@keyframes introNavOpen {
+  from {
+    clip-path: inset(0 calc(100% - var(--nav-h, 62px)) 0 0 round 999px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+@keyframes introNavBrand {
+  from {
+    transform: translateX(var(--nav-brand-shift, 0px));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes introNavItem {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Celular: el zoom nace desde arriba (15% de la pantalla) para que la escena
+   inicial quede más alta. Ambos orígenes apuntan al mismo punto de la pantalla:
+   navbar empieza a 12px + safe-area y el contenido ~65px más abajo. */
+@media (max-width: 768px) {
+  html.intro .navbar {
+    transform-origin: 50% calc(15vh - 12px - env(safe-area-inset-top));
+  }
+
+  html.intro .app-container {
+    transform-origin: 50% calc(15vh - 77px - env(safe-area-inset-top));
+  }
+}
+
+/* Fondo: solo fundido (escalarlo dejaría un borde recto por su overflow: hidden) */
+html.intro .glow-wrapper {
+  animation: introOpacity 1.6s 0.1s ease-out backwards;
+}
+
+/* Texto emerge desde la izquierda y la foto desde la derecha */
+html.intro .hero-left.hero-enter,
+html.intro .hero-right.hero-enter,
+html.intro .trusted-section.hero-enter {
+  will-change: transform, opacity, filter;
+}
+
+html.intro .hero-left.hero-enter {
+  animation: introCloudLeft 1.6s 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.intro .hero-right.hero-enter {
+  animation: introCloudRight 1.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.intro .trusted-section.hero-enter {
+  /* Último en aparecer, lento, justo antes del zoom */
+  animation: introCloud 1.6s 1.3s cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+/* Emerger de una nube: muy desenfocado y transparente -> nítido */
+@keyframes introCloud {
+  0% {
+    opacity: 0;
+    filter: blur(24px);
+  }
+
+  50% {
+    opacity: 0.7;
+    filter: blur(8px);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes introCloudLeft {
+  0% {
+    opacity: 0;
+    filter: blur(28px);
+    transform: translateX(-30vw) scale(0.96);
+  }
+
+  50% {
+    opacity: 0.7;
+    filter: blur(10px);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes introCloudRight {
+  0% {
+    opacity: 0;
+    filter: blur(28px);
+    transform: translateX(30vw) scale(0.96);
+  }
+
+  50% {
+    opacity: 0.7;
+    filter: blur(10px);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes introZoom {
+  from {
+    transform: scale(0.55);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes introOpacity {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro .glow-wrapper,
+  html.intro .app-container,
+  html.intro .navbar,
+  html.intro .navbar-brand,
+  html.intro .navbar-links li,
+  html.intro .navbar-cta,
+  html.intro .hamburger-btn {
+    animation: none;
+  }
+}
+
 /* ========== SCROLL REVEAL ANIMATIONS (FLOW) ========== */
 
 .reveal-up {
