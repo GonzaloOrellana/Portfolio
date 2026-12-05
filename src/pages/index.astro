@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import LivingPortrait from '../components/LivingPortrait.astro';
 import { techStack } from '../data/techStack';
 ---
 
@@ -67,7 +68,7 @@ import { techStack } from '../data/techStack';
           </p>
 
           <div class="cta-group">
-            <a href="/proyectos" class="primary-cta">
+            <a href="/proyectos" class="primary-cta" data-portrait-mood="stars">
               Ver Proyectos
               <span class="cta-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -91,17 +92,7 @@ import { techStack } from '../data/techStack';
 
         <!-- Right Side: Profile Photo -->
         <div class="hero-right hero-enter delay-100">
-          <picture>
-            <source srcset="/images/Gonza-CV-.webp" type="image/webp" />
-            <img
-              src="/images/Gonza-CV-.png"
-              alt="Gonzalo Orellana"
-              class="hero-photo"
-              width="340"
-              height="340"
-              fetchpriority="high"
-            />
-          </picture>
+          <LivingPortrait base="/portrait-3d/" softMask={false} alt="Gonzalo Orellana" />
         </div>
       </div>
 

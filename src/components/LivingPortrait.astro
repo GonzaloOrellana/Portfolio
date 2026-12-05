@@ -1,0 +1,1865 @@
+---
+/**
+ * LivingPortrait — retrato vivo en WebGL puro sobre una malla elástica (ecuación de onda amortiguada).
+ *
+ * Imágenes: /public/portrait/<nombre>.webp|.png (ver IDS en el script). Solo `rest` es obligatoria;
+ * cualquier expresión que falte cae silenciosamente a `rest` manteniendo toda la física.
+ *
+ * El manifiesto de archivos disponibles se lee en build/dev (Node) para evitar cientos de 404:
+ * al agregar un archivo nuevo a public/portrait/ se activa solo en el próximo build / recarga en dev.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  /** Dibuja las zonas de hit-testing (calibración de coordenadas UV). */
+  debugZones?: boolean;
+  /** Texto alternativo del retrato. */
+  alt?: string;
+  /** Carpeta pública de las texturas. */
+  base?: string;
+  /** Máscara radial suave (mismo degradado que la foto original del hero). */
+  softMask?: boolean;
+  class?: string;
+}
+
+const {
+  debugZones = false,
+  alt = 'Gonzalo Orellana',
+  base = '/portrait/',
+  softMask = true,
+  class: className,
+} = Astro.props;
+
+let manifest: string[] | null = null;
+try {
+  const dir = path.join(process.cwd(), 'public', ...base.split('/').filter(Boolean));
+  manifest = fs.readdirSync(dir).filter((f) => /\.(webp|png)$/i.test(f));
+} catch {
+  manifest = null; // el cliente sondeará las texturas por su cuenta
+}
+---
+
+<div
+  class:list={['lp', className]}
+  data-living-portrait
+  data-base={base}
+  data-manifest={manifest ? JSON.stringify(manifest) : ''}
+  data-debug-zones={debugZones ? 'true' : 'false'}
+  data-soft-mask={softMask ? 'true' : 'false'}
+>
+  <img
+    class="lp-fallback"
+    src={`${base}rest.png`}
+    alt={alt}
+    width="340"
+    height="340"
+    fetchpriority="high"
+    decoding="async"
+    draggable="false"
+  />
+  <canvas class="lp-canvas" aria-hidden="true"></canvas>
+
+  <div class="lp-fx" aria-hidden="true">
+    <svg id="faceFly" class="lp-fly" viewBox="-12 -12 24 24">
+      <g class="lp-wings">
+        <ellipse cx="-4.2" cy="-3.6" rx="4.6" ry="2.5" transform="rotate(35 -4.2 -3.6)" fill="rgba(191,219,254,0.8)" stroke="#111827" stroke-width="0.6"></ellipse>
+        <ellipse cx="4.2" cy="-3.6" rx="4.6" ry="2.5" transform="rotate(-35 4.2 -3.6)" fill="rgba(191,219,254,0.8)" stroke="#111827" stroke-width="0.6"></ellipse>
+      </g>
+      <ellipse cx="0" cy="2" rx="3.4" ry="4.8" fill="#1f2937"></ellipse>
+      <circle cx="0" cy="-3.4" r="2.7" fill="#111827"></circle>
+      <circle cx="-1.3" cy="-4.2" r="1" fill="#b91c1c"></circle>
+      <circle cx="1.3" cy="-4.2" r="1" fill="#b91c1c"></circle>
+    </svg>
+
+    <svg id="faceHand" class="lp-hand" viewBox="0 0 140 90">
+      <rect x="114" y="10" width="24" height="70" rx="6"></rect>
+      <rect x="56" y="14" width="64" height="64" rx="22"></rect>
+      <rect x="44" y="40" width="28" height="12" rx="6"></rect>
+      <path d="M86 30 q8 -3 14 0 M86 46 q8 -3 14 0" fill="none"></path>
+      <g class="lp-finger"><rect x="8" y="26" width="72" height="15" rx="7.5"></rect></g>
+      <g class="lp-thumb"><rect x="16" y="50" width="58" height="14" rx="7"></rect></g>
+    </svg>
+  </div>
+
+  {debugZones && (
+    <div class="lp-debug" aria-hidden="true">
+      <svg class="lp-debug-svg" viewBox="0 0 1 1" preserveAspectRatio="none"></svg>
+      <span class="lp-debug-label">debugZones</span>
+    </div>
+  )}
+</div>
+
+<style>
+  .lp {
+    position: relative;
+    overflow: visible;
+    width: 100%;
+    max-width: min(340px, 38vh);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 1023px) {
+    .lp {
+      max-width: 260px;
+    }
+  }
+
+  @media (min-width: 769px) and (max-width: 1023px) {
+    .lp {
+      max-width: min(310px, 30vh);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .lp {
+      max-width: 350px;
+    }
+  }
+
+  .lp-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    pointer-events: none;
+    mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
+    -webkit-mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
+    transition: opacity 0.18s ease;
+  }
+
+  .lp[data-soft-mask='false'] .lp-fallback {
+    border-radius: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .lp-canvas,
+  .lp-fx {
+    position: absolute;
+    left: -35%;
+    top: -35%;
+    width: 170%;
+    height: 170%;
+    pointer-events: none;
+  }
+
+  .lp-canvas {
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .lp.is-live .lp-canvas {
+    opacity: 1;
+  }
+
+  .lp.is-live .lp-fallback {
+    opacity: 0;
+  }
+
+  .lp-fx {
+    overflow: visible;
+  }
+
+  .lp-fly,
+  .lp-hand {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .lp-fly.is-on,
+  .lp-hand.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.2s ease;
+  }
+
+  .lp-fly {
+    width: 4.2%;
+    height: auto;
+    filter: drop-shadow(0 3px 3px rgba(17, 24, 39, 0.25));
+  }
+
+  .lp-wings {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: lpFlap 0.05s linear infinite alternate;
+  }
+
+  .lp-fly.is-landed .lp-wings {
+    animation: none;
+  }
+
+  @keyframes lpFlap {
+    from {
+      transform: scaleY(1);
+    }
+    to {
+      transform: scaleY(0.35);
+    }
+  }
+
+  /* Mano fantasma: blanca con borde oscuro para destacar sobre el fondo blanco */
+  #faceHand {
+    width: 25%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 6px 10px rgba(17, 24, 39, 0.22)) drop-shadow(0 1px 2px rgba(17, 24, 39, 0.18));
+  }
+
+  #faceHand rect,
+  #faceHand path {
+    fill: #ffffff;
+    stroke: #111827;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  #faceHand path {
+    fill: none;
+    stroke-width: 2.2;
+  }
+
+  .lp-finger,
+  .lp-thumb {
+    transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  #faceHand.is-pinching .lp-finger {
+    transform: translateY(4px);
+  }
+
+  #faceHand.is-pinching .lp-thumb {
+    transform: translateY(-4px);
+  }
+
+  .lp-debug {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .lp-debug-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .lp-debug-label {
+    position: absolute;
+    left: 50%;
+    bottom: -28px;
+    transform: translateX(-50%);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(17, 24, 39, 0.85);
+    color: #fff;
+    font: 500 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  // ───────────────────────── Constantes de malla y física ─────────────────────────
+  const OVER = 1.7; // la malla cubre 1.7× el tamaño del retrato
+  const HALF = OVER / 2;
+  const N = 72;
+  const M = N + 1; // 73 × 73 vértices
+  const MM = M * M;
+  const SPAN = OVER / N; // separación de la grilla (unidades de retrato)
+  const WOBBLE = 2.3 * 2 * Math.PI;
+  const REACH = 0.085 / SPAN;
+  const C = REACH * WOBBLE;
+  const GAMMA = 2 * 0.14 * WOBBLE;
+  const NU = 0.2 * C;
+  const H = 1 / 240; // paso fijo
+  const MAX_STEPS = 9;
+  const GAP = SPAN * 0.34;
+  const LIM = 0.24;
+  const PULL_K = (2 * Math.PI * 7) ** 2;
+  const PULL_D = 2 * 0.7 * Math.sqrt(PULL_K);
+  const LEAN_W = 2 * Math.PI * 1.4;
+  const LEAN_K = LEAN_W * LEAN_W;
+  const LEAN_D = 2 * 0.55 * LEAN_W;
+
+  const FADE_MS = 65; // crossfade ≤ 70 ms
+  const ALPHA_RES = 128;
+  const ALPHA_HIT = 40;
+  const TAP_L = 0.018;
+  const TAP_MS = 380;
+  const HOVER_MS = 80;
+  const MAX_GPU_TEX = 28;
+
+  // ───────────────────────── Diccionario de texturas ─────────────────────────
+  const GAZE_DIRS = [
+    'right', 'ene', 'upright', 'nne', 'up', 'nnw', 'upleft', 'wnw',
+    'left', 'wsw', 'downleft', 'ssw', 'down', 'sse', 'downright', 'ese',
+  ];
+  const EXPRESSIONS = [
+    'shock', 'ouch', 'scared', 'scrunch', 'dizzy', 'deadpan', 'angry', 'cry', 'winkl', 'winkr',
+    'cross', 'kiss', 'tongue', 'puff', 'laugh', 'grin', 'hearts', 'stars', 'wind', 'sick',
+    'smug', 'shy', 'raised', 'fish',
+  ];
+  const HAIR = ['pink', 'blue', 'blonde'];
+  const IDLE = [
+    'yawn1', 'yawn2', 'yawn', 'yawn4', 'whistle1', 'whistle2', 'sneeze1', 'sneeze2',
+    'gum1', 'gum2', 'gum3', 'gumpop', 'snore',
+  ];
+  /** id → nombres de archivo aceptados (sin extensión) dentro de public/portrait/ */
+  const ALIASES: Record<string, string[]> = {
+    right: ['right', 'e'],
+    upright: ['upright', 'ne'],
+    up: ['up', 'n'],
+    upleft: ['upleft', 'nw'],
+    wnw: ['wnw', 'nw'],
+    left: ['left', 'w'],
+    downleft: ['downleft', 'sw'],
+    down: ['down', 's'],
+    downright: ['downright', 'se'],
+  };
+  const IDS: Record<string, string[]> = Object.fromEntries(
+    ['rest', 'half', 'closed', ...GAZE_DIRS, ...EXPRESSIONS, ...HAIR, ...IDLE].map((id) => [
+      id,
+      ALIASES[id] ?? [id],
+    ]),
+  );
+  /** Si falta una dirección de mirada se prueba la más cercana disponible antes de caer a rest. */
+  const FALLBACK: Record<string, string[]> = {
+    ene: ['upright', 'right'],
+    nne: ['up', 'upright'],
+    nnw: ['up', 'upleft', 'wnw'],
+    upleft: ['wnw', 'nnw', 'up', 'left'],
+    wnw: ['upleft', 'left'],
+    wsw: ['downleft', 'left'],
+    ssw: ['down', 'downleft'],
+    sse: ['down', 'downright'],
+    ese: ['downright', 'right'],
+    upright: ['nne', 'ene', 'up', 'right'],
+    downleft: ['ssw', 'wsw', 'down', 'left'],
+    downright: ['sse', 'ese', 'down', 'right'],
+    scared: ['ouch', 'shock'],
+  };
+  const LOAD_ORDER = ['closed', 'half', ...GAZE_DIRS, ...EXPRESSIONS, ...IDLE, ...HAIR];
+
+  // ───────────────────────── Zonas del rostro (UV de la textura, 0..1) ─────────────────────────
+  type Zone =
+    | { name: string; shape: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
+    | { name: string; shape: 'rect'; x0: number; y0: number; x1: number; y1: number };
+  // El orden importa: la primera que contiene el punto gana.
+  // Busto con hombros (softMask=true, public/portrait/) vs cabeza flotante 3D (softMask=false, public/portrait-stylized/).
+  const ZONES_BUST: Zone[] = [
+    { name: 'eyeL', shape: 'ellipse', cx: 0.408, cy: 0.334, rx: 0.062, ry: 0.033 },
+    { name: 'eyeR', shape: 'ellipse', cx: 0.568, cy: 0.329, rx: 0.062, ry: 0.033 },
+    { name: 'nose', shape: 'ellipse', cx: 0.492, cy: 0.415, rx: 0.052, ry: 0.058 },
+    { name: 'mouth', shape: 'ellipse', cx: 0.496, cy: 0.536, rx: 0.088, ry: 0.038 },
+    { name: 'cheek', shape: 'ellipse', cx: 0.378, cy: 0.455, rx: 0.068, ry: 0.068 },
+    { name: 'cheek', shape: 'ellipse', cx: 0.612, cy: 0.455, rx: 0.068, ry: 0.068 },
+    { name: 'chin', shape: 'ellipse', cx: 0.498, cy: 0.625, rx: 0.095, ry: 0.042 },
+    { name: 'brow', shape: 'rect', x0: 0.325, y0: 0.195, x1: 0.672, y1: 0.30 },
+    { name: 'hair', shape: 'ellipse', cx: 0.498, cy: 0.145, rx: 0.215, ry: 0.095 },
+  ];
+  const SPOT_BUST: Record<string, [number, number]> = {
+    eyes: [0.488, 0.332],
+    eyeL: [0.408, 0.334],
+    eyeR: [0.568, 0.329],
+    nose: [0.492, 0.422],
+    cheekL: [0.378, 0.455],
+    cheekR: [0.612, 0.455],
+    mouth: [0.496, 0.536],
+    brow: [0.498, 0.248],
+    chin: [0.498, 0.625],
+  };
+  const ZONES_HEAD: Zone[] = [
+    { name: 'eyeL', shape: 'ellipse', cx: 0.392, cy: 0.472, rx: 0.075, ry: 0.042 },
+    { name: 'eyeR', shape: 'ellipse', cx: 0.608, cy: 0.472, rx: 0.075, ry: 0.042 },
+    { name: 'nose', shape: 'ellipse', cx: 0.5, cy: 0.575, rx: 0.062, ry: 0.072 },
+    { name: 'mouth', shape: 'ellipse', cx: 0.5, cy: 0.72, rx: 0.105, ry: 0.046 },
+    { name: 'cheek', shape: 'ellipse', cx: 0.345, cy: 0.595, rx: 0.082, ry: 0.082 },
+    { name: 'cheek', shape: 'ellipse', cx: 0.655, cy: 0.595, rx: 0.082, ry: 0.082 },
+    { name: 'chin', shape: 'ellipse', cx: 0.5, cy: 0.83, rx: 0.11, ry: 0.052 },
+    { name: 'brow', shape: 'rect', x0: 0.29, y0: 0.31, x1: 0.71, y1: 0.435 },
+    { name: 'hair', shape: 'ellipse', cx: 0.5, cy: 0.225, rx: 0.255, ry: 0.115 },
+  ];
+  const SPOT_HEAD: Record<string, [number, number]> = {
+    eyes: [0.5, 0.472],
+    eyeL: [0.392, 0.472],
+    eyeR: [0.608, 0.472],
+    nose: [0.5, 0.585],
+    cheekL: [0.345, 0.595],
+    cheekR: [0.655, 0.595],
+    mouth: [0.5, 0.72],
+    brow: [0.5, 0.375],
+    chin: [0.5, 0.83],
+  };
+  const ZONES_3D: Zone[] = [
+    { name: 'eyeL', shape: 'ellipse', cx: 0.405, cy: 0.37, rx: 0.07, ry: 0.038 },
+    { name: 'eyeR', shape: 'ellipse', cx: 0.598, cy: 0.367, rx: 0.07, ry: 0.038 },
+    { name: 'nose', shape: 'ellipse', cx: 0.504, cy: 0.455, rx: 0.058, ry: 0.066 },
+    { name: 'mouth', shape: 'ellipse', cx: 0.504, cy: 0.598, rx: 0.1, ry: 0.044 },
+    { name: 'cheek', shape: 'ellipse', cx: 0.355, cy: 0.5, rx: 0.078, ry: 0.078 },
+    { name: 'cheek', shape: 'ellipse', cx: 0.652, cy: 0.5, rx: 0.078, ry: 0.078 },
+    { name: 'chin', shape: 'ellipse', cx: 0.504, cy: 0.7, rx: 0.108, ry: 0.05 },
+    { name: 'brow', shape: 'rect', x0: 0.295, y0: 0.215, x1: 0.715, y1: 0.335 },
+    { name: 'hair', shape: 'ellipse', cx: 0.504, cy: 0.145, rx: 0.255, ry: 0.105 },
+  ];
+  const SPOT_3D: Record<string, [number, number]> = {
+    eyes: [0.502, 0.369],
+    eyeL: [0.405, 0.37],
+    eyeR: [0.598, 0.367],
+    nose: [0.504, 0.46],
+    cheekL: [0.355, 0.5],
+    cheekR: [0.652, 0.5],
+    mouth: [0.504, 0.598],
+    brow: [0.504, 0.275],
+    chin: [0.504, 0.7],
+  };
+  const ZONE_COLORS: Record<string, string> = {
+    hair: '#a855f7', brow: '#f59e0b', eyeL: '#3b82f6', eyeR: '#3b82f6', nose: '#ef4444',
+    mouth: '#ec4899', cheek: '#10b981', chin: '#14b8a6',
+  };
+  const HOVER_FACE: Record<string, string> = { eyeL: 'winkl', eyeR: 'winkr', nose: 'cross', mouth: 'kiss' };
+
+  function zoneAt(zones: Zone[], u: number, v: number): string | null {
+    for (const z of zones) {
+      if (z.shape === 'ellipse') {
+        const dx = (u - z.cx) / z.rx;
+        const dy = (v - z.cy) / z.ry;
+        if (dx * dx + dy * dy <= 1) return z.name;
+      } else if (u >= z.x0 && u <= z.x1 && v >= z.y0 && v <= z.y1) {
+        return z.name;
+      }
+    }
+    return null;
+  }
+
+  // Máscara radial idéntica a la del <img> original (circle at 50% 22%, 52% → 80% de farthest-corner)
+  const MASK_R0 = 0.52 * Math.hypot(0.5, 0.78);
+  const MASK_R1 = 0.8 * Math.hypot(0.5, 0.78);
+  function maskAt(u: number, v: number) {
+    const r = Math.hypot(u - 0.5, v - 0.22);
+    return Math.min(1, Math.max(0, (MASK_R1 - r) / (MASK_R1 - MASK_R0)));
+  }
+
+  const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  const ease = (t: number) => {
+    t = clamp(t, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  // ───────────────────────── Shaders ─────────────────────────
+  const VS = `
+    attribute vec2 a_pos;
+    attribute float a_sh;
+    attribute vec2 a_uv;
+    uniform float u_scale;
+    varying vec2 v_uv;
+    varying float v_sh;
+    void main() {
+      v_uv = a_uv;
+      v_sh = a_sh;
+      gl_Position = vec4(a_pos.x * u_scale, -a_pos.y * u_scale, 0.0, 1.0);
+    }`;
+  const FS = `
+    precision mediump float;
+    uniform sampler2D u_faceA;
+    uniform sampler2D u_faceB;
+    uniform float u_mix;
+    uniform float u_soft;
+    varying vec2 v_uv;
+    varying float v_sh;
+    void main() {
+      vec2 uv = v_uv;
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+      vec4 c = mix(texture2D(u_faceA, uv), texture2D(u_faceB, uv), u_mix);
+      float r = distance(uv, vec2(0.5, 0.22));
+      float m = mix(1.0, clamp((${MASK_R1.toFixed(5)} - r) / ${(MASK_R1 - MASK_R0).toFixed(5)}, 0.0, 1.0), u_soft);
+      c.rgb *= v_sh;
+      c *= m;
+      c.rgb = min(c.rgb, vec3(c.a)); // mantiene el color premultiplicado válido
+      gl_FragColor = c;
+    }`;
+
+  // ───────────────────────── Motor ─────────────────────────
+  type Frame = { id: string | null; ms: number; fn?: () => void };
+  type Act = { name: string; dur: number; start: number; tick: (t: number, now: number) => void; end: () => void };
+  type P = { x: number; y: number };
+
+  function createPortrait(root: HTMLElement): () => void {
+    const ac = new AbortController();
+    const signal = ac.signal;
+    let destroyed = false;
+    let raf = 0;
+    const noop = () => {
+      destroyed = true;
+      ac.abort();
+    };
+
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas.lp-canvas');
+    const fly = root.querySelector<SVGSVGElement>('#faceFly');
+    const hand = root.querySelector<SVGSVGElement>('#faceHand');
+    if (!canvas) return noop;
+
+    const basePath = root.dataset.base || '/portrait/';
+    const softMask = root.dataset.softMask !== 'false';
+    const is3d = basePath.includes('portrait-3d');
+    const ZONES = is3d ? ZONES_3D : softMask ? ZONES_BUST : ZONES_HEAD;
+    const SPOT = is3d ? SPOT_3D : softMask ? SPOT_BUST : SPOT_HEAD;
+    const spotP = (name: string) => ({ x: SPOT[name][0] - 0.5, y: SPOT[name][1] - 0.5 });
+    const debug = root.dataset.debugZones === 'true';
+    let manifest: string[] | null = null;
+    try {
+      manifest = root.dataset.manifest ? JSON.parse(root.dataset.manifest) : null;
+    } catch {
+      manifest = null;
+    }
+
+    const glc = canvas.getContext('webgl', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: true,
+      depth: false,
+      stencil: false,
+    });
+    if (!glc) return noop; // sin WebGL: queda el <img> de fallback
+    const gl: WebGLRenderingContext = glc;
+
+    // ── Programa ──
+    function compile(type: number, src: string) {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.warn('[LivingPortrait]', gl.getShaderInfoLog(s));
+        return null;
+      }
+      return s;
+    }
+    const vs = compile(gl.VERTEX_SHADER, VS);
+    const fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return noop;
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return noop;
+    gl.useProgram(prog);
+
+    const aPos = gl.getAttribLocation(prog, 'a_pos');
+    const aSh = gl.getAttribLocation(prog, 'a_sh');
+    const aUv = gl.getAttribLocation(prog, 'a_uv');
+    const uScale = gl.getUniformLocation(prog, 'u_scale');
+    const uMix = gl.getUniformLocation(prog, 'u_mix');
+    const uSoft = gl.getUniformLocation(prog, 'u_soft');
+    gl.uniform1i(gl.getUniformLocation(prog, 'u_faceA'), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, 'u_faceB'), 1);
+    gl.uniform1f(uScale, 1 / HALF);
+    gl.uniform1f(uSoft, softMask ? 1 : 0);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+
+    // ── Geometría ──
+    const restC = new Float32Array(M); // coordenada de reposo por índice (x e y comparten grilla)
+    for (let i = 0; i < M; i++) restC[i] = -HALF + i * SPAN;
+
+    const uvData = new Float32Array(MM * 2);
+    for (let j = 0; j < M; j++)
+      for (let i = 0; i < M; i++) {
+        const k = j * M + i;
+        uvData[k * 2] = restC[i] + 0.5;
+        uvData[k * 2 + 1] = restC[j] + 0.5;
+      }
+    const idx = new Uint16Array(N * N * 6);
+    let q = 0;
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const k = j * M + i;
+        idx[q++] = k;
+        idx[q++] = k + 1;
+        idx[q++] = k + M;
+        idx[q++] = k + 1;
+        idx[q++] = k + M + 1;
+        idx[q++] = k + M;
+      }
+    const dyn = new Float32Array(MM * 3);
+
+    const uvBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, uvData, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aUv);
+    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+
+    const dynBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dyn.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 12, 0);
+    gl.enableVertexAttribArray(aSh);
+    gl.vertexAttribPointer(aSh, 1, gl.FLOAT, false, 12, 8);
+
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+    // ── Estado físico ──
+    const ux = new Float32Array(MM);
+    const uy = new Float32Array(MM);
+    const vx = new Float32Array(MM);
+    const vy = new Float32Array(MM);
+    const ax = new Float32Array(MM);
+    const ay = new Float32Array(MM);
+    const bx = new Float32Array(MM);
+    const by = new Float32Array(MM);
+    const sx = new Float32Array(MM); // desplazamientos suavizados (render)
+    const sy = new Float32Array(MM);
+    const faceW = new Float32Array(MM); // peso de la cabeza (inclinación / sacudidas)
+    const pw = new Float32Array(MM); // pesos del agarre
+    const smooth01 = (a: number, b: number, x: number) => ease((x - a) / (b - a));
+    for (let j = 0; j < M; j++)
+      for (let i = 0; i < M; i++) {
+        const x = restC[i];
+        const y = restC[j];
+        const wy = is3d ? 1 - smooth01(0.16, 0.44, y) : softMask ? 1 - smooth01(0.05, 0.42, y) : 1 - smooth01(0.32, 0.55, y);
+        const wx = Math.exp(-(x * x) / (2 * (softMask && !is3d ? 0.3 : 0.35) ** 2));
+        const edge = (1 - smooth01(0.6, 0.84, Math.abs(x))) * (1 - smooth01(0.6, 0.84, Math.abs(y)));
+        faceW[j * M + i] = wy * wx * edge;
+      }
+
+    let lx = 0, ly = 0, lvx = 0, lvy = 0, ltx = 0, lty = 0; // inclinación (resorte)
+    let pullOn = false;
+    let pullOwner: '' | 'user' | 'act' = '';
+    let pdx = 0, pdy = 0;
+    let quiet = false;
+    let maxU = 0, maxV = 0;
+    let acc = 0;
+
+    function substep() {
+      const C2 = C * C;
+      const W2 = WOBBLE * WOBBLE;
+      lvx += ((ltx - lx) * LEAN_K - lvx * LEAN_D) * H;
+      lvy += ((lty - ly) * LEAN_K - lvy * LEAN_D) * H;
+      lx += lvx * H;
+      ly += lvy * H;
+
+      for (let j = 1; j < M - 1; j++) {
+        let k = j * M + 1;
+        for (let i = 1; i < M - 1; i++, k++) {
+          const lapX = ux[k - 1] + ux[k + 1] + ux[k - M] + ux[k + M] - 4 * ux[k];
+          const lapY = uy[k - 1] + uy[k + 1] + uy[k - M] + uy[k + M] - 4 * uy[k];
+          const lvX = vx[k - 1] + vx[k + 1] + vx[k - M] + vx[k + M] - 4 * vx[k];
+          const lvY = vy[k - 1] + vy[k + 1] + vy[k - M] + vy[k + M] - 4 * vy[k];
+          let fx = C2 * lapX - W2 * ux[k] - GAMMA * vx[k] + NU * lvX;
+          let fy = C2 * lapY - W2 * uy[k] - GAMMA * vy[k] + NU * lvY;
+          if (pullOn) {
+            const w = pw[k];
+            if (w > 0) {
+              fx += PULL_K * (w * pdx - ux[k]) * w - PULL_D * w * vx[k];
+              fy += PULL_K * (w * pdy - uy[k]) * w - PULL_D * w * vy[k];
+            }
+          }
+          ax[k] = fx;
+          ay[k] = fy;
+        }
+      }
+      let mu = 0, mv = 0;
+      for (let j = 1; j < M - 1; j++) {
+        let k = j * M + 1;
+        for (let i = 1; i < M - 1; i++, k++) {
+          vx[k] += ax[k] * H;
+          vy[k] += ay[k] * H;
+          ux[k] += vx[k] * H;
+          uy[k] += vy[k] * H;
+          const a = Math.abs(ux[k]) + Math.abs(uy[k]);
+          const b = Math.abs(vx[k]) + Math.abs(vy[k]);
+          if (a > mu) mu = a;
+          if (b > mv) mv = b;
+        }
+      }
+      maxU = mu;
+      maxV = mv;
+    }
+
+    function untangle() {
+      // filas: orden monótono en x
+      for (let j = 1; j < M - 1; j++) {
+        const row = j * M;
+        for (let i = 1; i < M; i++) {
+          const k = row + i;
+          const d = restC[i] + sx[k] - (restC[i - 1] + sx[k - 1]);
+          if (d < GAP) {
+            const fix = GAP - d;
+            if (i - 1 === 0) sx[k] += fix;
+            else if (i === M - 1) sx[k - 1] -= fix;
+            else {
+              sx[k - 1] -= fix * 0.5;
+              sx[k] += fix * 0.5;
+            }
+          }
+        }
+      }
+      // columnas: orden monótono en y
+      for (let i = 1; i < M - 1; i++) {
+        for (let j = 1; j < M; j++) {
+          const k = j * M + i;
+          const d = restC[j] + sy[k] - (restC[j - 1] + sy[k - M]);
+          if (d < GAP) {
+            const fix = GAP - d;
+            if (j - 1 === 0) sy[k] += fix;
+            else if (j === M - 1) sy[k - M] -= fix;
+            else {
+              sy[k - M] -= fix * 0.5;
+              sy[k] += fix * 0.5;
+            }
+          }
+        }
+      }
+    }
+
+    function compose() {
+      for (let k = 0; k < MM; k++) {
+        bx[k] = ux[k] + lx * faceW[k];
+        by[k] = uy[k] + ly * faceW[k];
+      }
+      sx.fill(0);
+      sy.fill(0);
+      for (let j = 1; j < M - 1; j++) {
+        let k = j * M + 1;
+        for (let i = 1; i < M - 1; i++, k++) {
+          sx[k] = 0.5 * bx[k] + 0.125 * (bx[k - 1] + bx[k + 1] + bx[k - M] + bx[k + M]);
+          sy[k] = 0.5 * by[k] + 0.125 * (by[k - 1] + by[k + 1] + by[k - M] + by[k + M]);
+        }
+      }
+      untangle();
+      untangle();
+      for (let j = 0; j < M; j++)
+        for (let i = 0; i < M; i++) {
+          const k = j * M + i;
+          let sh = 1;
+          if (i > 0 && i < M - 1 && j > 0 && j < M - 1) {
+            sh = clamp(1 - (sx[k + 1] - sx[k - 1] + (sy[k + M] - sy[k - M])) * 1.8, 0.86, 1.16);
+          }
+          dyn[k * 3] = restC[i] + sx[k];
+          dyn[k * 3 + 1] = restC[j] + sy[k];
+          dyn[k * 3 + 2] = sh;
+        }
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, dyn);
+    }
+
+    function sampleDisp(x: number, y: number): P {
+      const gx = (x + HALF) / SPAN;
+      const gy = (y + HALF) / SPAN;
+      if (gx < 0 || gy < 0 || gx >= N || gy >= N) return { x: 0, y: 0 };
+      const i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j;
+      const k = j * M + i;
+      const bil = (a: Float32Array) =>
+        lerp(lerp(a[k], a[k + 1], fx), lerp(a[k + M], a[k + M + 1], fx), fy);
+      return { x: bil(sx), y: bil(sy) };
+    }
+
+    function forEachNear(cx: number, cy: number, sigma: number, fn: (k: number, w: number, dx: number, dy: number) => void) {
+      const r = Math.ceil((3 * sigma) / SPAN);
+      const ci = Math.round((cx + HALF) / SPAN);
+      const cj = Math.round((cy + HALF) / SPAN);
+      const inv = 1 / (2 * sigma * sigma);
+      for (let j = Math.max(1, cj - r); j <= Math.min(M - 2, cj + r); j++)
+        for (let i = Math.max(1, ci - r); i <= Math.min(M - 2, ci + r); i++) {
+          const dx = restC[i] - cx;
+          const dy = restC[j] - cy;
+          const w = Math.exp(-(dx * dx + dy * dy) * inv);
+          if (w > 1e-3) fn(j * M + i, w, dx, dy);
+        }
+    }
+
+    function setPull(c: P, sigma: number, owner: 'user' | 'act') {
+      pw.fill(0);
+      forEachNear(c.x, c.y, sigma, (k, w) => (pw[k] = w));
+      pullOn = true;
+      pullOwner = owner;
+      pdx = pdy = 0;
+      quiet = false;
+    }
+    function releasePull() {
+      pullOn = false;
+      pullOwner = '';
+      quiet = false;
+    }
+    /** Empuje suave en la dirección del cursor (frote). */
+    function poke(c: P, ivx: number, ivy: number, sigma = 0.055) {
+      forEachNear(c.x, c.y, sigma, (k, w) => {
+        vx[k] += ivx * w;
+        vy[k] += ivy * w;
+      });
+      quiet = false;
+    }
+    /** Presión radial (tap). */
+    function press(c: P, mag = 0.5, sigma = 0.05) {
+      forEachNear(c.x, c.y, sigma, (k, w, dx, dy) => {
+        const d = Math.hypot(dx, dy) || 1;
+        vx[k] += (dx / d) * mag * w;
+        vy[k] += (dy / d) * mag * w;
+      });
+      quiet = false;
+    }
+    /** Sacudida de toda la cabeza. */
+    function jolt(jx: number, jy: number) {
+      for (let k = 0; k < MM; k++) {
+        const w = faceW[k];
+        if (w > 1e-3) {
+          vx[k] += jx * w;
+          vy[k] += jy * w;
+        }
+      }
+      quiet = false;
+    }
+
+    // ── Texturas (carga progresiva + fallback silencioso) ──
+    const imgs = new Map<string, HTMLImageElement>();
+    const gpu = new Map<string, { tex: WebGLTexture; used: number }>();
+    const has = (id: string) => imgs.has(id);
+    const resolve = (id: string) => {
+      if (has(id)) return id;
+      const fb = FALLBACK[id];
+      if (fb) for (const f of fb) if (has(f)) return f;
+      return 'rest';
+    };
+    const avail = (id: string) => id === 'rest' || resolve(id) !== 'rest';
+    const pick = (...ids: string[]) => ids.find((id) => has(id)) ?? null;
+
+    function candidates(id: string): string[] {
+      const files = IDS[id] ?? [id];
+      const out: string[] = [];
+      for (const file of files) {
+        for (const ext of ['webp', 'png']) {
+          const name = `${file}.${ext}`;
+          if (!manifest || manifest.some((f) => f.toLowerCase() === name.toLowerCase())) {
+            out.push(basePath + name);
+          }
+        }
+      }
+      return out;
+    }
+
+    async function loadTex(id: string): Promise<boolean> {
+      for (const url of candidates(id)) {
+        try {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = url;
+          await img.decode();
+          if (destroyed) return false;
+          imgs.set(id, img);
+          return true;
+        } catch {
+          /* 404 o formato no soportado: probar siguiente candidato */
+        }
+      }
+      return false;
+    }
+
+    let now0 = performance.now();
+    function texFor(id: string): WebGLTexture | null {
+      const hit = gpu.get(id);
+      if (hit) {
+        hit.used = now0;
+        return hit.tex;
+      }
+      const img = imgs.get(id);
+      if (!img) return null;
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gpu.set(id, { tex, used: now0 });
+      if (gpu.size > MAX_GPU_TEX) {
+        let oldest = '';
+        let t = Infinity;
+        gpu.forEach((v, key) => {
+          if (key !== 'rest' && key !== idA && key !== idB && key !== id && v.used < t) {
+            t = v.used;
+            oldest = key;
+          }
+        });
+        if (oldest) {
+          gl.deleteTexture(gpu.get(oldest)!.tex);
+          gpu.delete(oldest);
+        }
+      }
+      return tex;
+    }
+
+    // ── Mapa alfa para hit-testing ──
+    const alphaMap = new Uint8Array(ALPHA_RES * ALPHA_RES);
+    function buildAlpha(img: HTMLImageElement) {
+      const c = document.createElement('canvas');
+      c.width = c.height = ALPHA_RES;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, ALPHA_RES, ALPHA_RES);
+      const d = ctx.getImageData(0, 0, ALPHA_RES, ALPHA_RES).data;
+      for (let y = 0; y < ALPHA_RES; y++)
+        for (let x = 0; x < ALPHA_RES; x++) {
+          const i = y * ALPHA_RES + x;
+          const m = softMask ? maskAt((x + 0.5) / ALPHA_RES, (y + 0.5) / ALPHA_RES) : 1;
+          alphaMap[i] = d[i * 4 + 3] * m;
+        }
+    }
+    const alphaAt = (u: number, v: number) =>
+      u < 0 || u >= 1 || v < 0 || v >= 1 ? 0 : alphaMap[((v * ALPHA_RES) | 0) * ALPHA_RES + ((u * ALPHA_RES) | 0)];
+
+    // ── Rect / coordenadas ──
+    let rect = root.getBoundingClientRect();
+    let rectT = 0;
+    function getRect() {
+      const t = performance.now();
+      if (t - rectT > 60) {
+        rect = root.getBoundingClientRect();
+        rectT = t;
+      }
+      return rect;
+    }
+    function toPortrait(cx: number, cy: number): P {
+      const r = getRect();
+      return { x: (cx - r.left) / r.width - 0.5, y: (cy - r.top) / r.height - 0.5 };
+    }
+    function hitTest(p: P) {
+      const s = sampleDisp(p.x, p.y);
+      const rx = p.x - s.x;
+      const ry = p.y - s.y;
+      const u = rx + 0.5;
+      const v = ry + 0.5;
+      const hit = alphaAt(u, v) > ALPHA_HIT;
+      return { hit, u, v, rest: { x: rx, y: ry }, zone: hit ? zoneAt(ZONES, u, v) : null };
+    }
+
+    // ── Caras / crossfade ──
+    let texA: WebGLTexture | null = null;
+    let texB: WebGLTexture | null = null;
+    let idA = '';
+    let idB = '';
+    let fadeStart = -1e9;
+    let needsDraw = true;
+
+    function showFace(id: string, now: number) {
+      const rid = resolve(id);
+      if (rid === idB && texB) return;
+      const t = texFor(rid);
+      if (!t) return;
+      if (!texB) {
+        texA = texB = t;
+        idA = idB = rid;
+        fadeStart = -1e9;
+      } else {
+        const m = (now - fadeStart) / FADE_MS;
+        if (m >= 0.5) {
+          texA = texB;
+          idA = idB;
+        }
+        texB = t;
+        idB = rid;
+        fadeStart = now;
+      }
+      needsDraw = true;
+    }
+
+    // ── Estado de expresiones ──
+    let ready = false;
+    let live = false;
+    let visible = true;
+    let asleep = true;
+    let seq: { frames: Frame[]; start: number; idx: number } | null = null;
+    let mood: { id: string; until: number; tag?: string } | null = null;
+    let hoverZone: string | null = null;
+    let hoverSince = 0;
+    let hoverExpr: string | null = null;
+    let blinkStart = -1e9;
+    let nextBlink = performance.now() + rand(2200, 5600);
+    let scrollUntil = 0;
+    let hairColor = 'rest';
+    let dizzyStart = 0, dizzyUntil = 0;
+    let pointer: { x: number; y: number; type: string } | null = null;
+    let lastMoveT = 0, lastMX = 0, lastMY = 0;
+    let shake = 0, shakeDir = 0, windTime = 0;
+    let pulls: number[] = [];
+    let hold: {
+      id: number; start: P; t0: number; L: number; maxL: number; zone: string | null; verticalGrab: boolean; dragging: boolean;
+    } | null = null;
+    let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // idle / actos
+    let lastInput = performance.now();
+    let lastActEnd = 0;
+    let idleDelay = rand(30000, 45000);
+    let act: Act | null = null;
+    let lastActName = '';
+    let actFace: string | null = null;
+    let actGaze: P | null = null;
+    let actLean: P | null = null;
+
+    function playSeq(frames: Frame[], now: number) {
+      seq = { frames, start: now, idx: -1 };
+    }
+    function setMood(id: string, ms: number, tag?: string) {
+      mood = { id, until: performance.now() + ms, tag };
+    }
+
+    function gazeFrom(dx: number, dy: number, width: number) {
+      if (Math.hypot(dx, dy) < width * 0.11) return 'rest';
+      const a = Math.atan2(-dy, dx);
+      const i = (((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16);
+      return GAZE_DIRS[i];
+    }
+
+    function computeFace(now: number): string {
+      if (seq) {
+        const t = now - seq.start;
+        let acc2 = 0;
+        let found = -1;
+        for (let i = 0; i < seq.frames.length; i++) {
+          acc2 += seq.frames[i].ms;
+          if (t < acc2) {
+            found = i;
+            break;
+          }
+        }
+        if (found === -1) seq = null;
+        else {
+          if (found !== seq.idx) {
+            for (let i = seq.idx + 1; i <= found; i++) seq.frames[i].fn?.();
+            seq.idx = found;
+          }
+          const id = seq.frames[found].id;
+          if (id) return id;
+        }
+      }
+      if (asleep) return 'closed';
+      if (mood) {
+        if (now < mood.until) return mood.id;
+        mood = null;
+      }
+      if (hoverExpr && !hold) return hoverExpr;
+      if (actFace && avail(actFace)) return actFace;
+      if (hairColor !== 'rest') return hairColor;
+      const be = now - blinkStart;
+      if (be < 165) return be < 45 || be > 115 ? 'half' : 'closed';
+      const r = getRect();
+      if (scrollUntil > now) return 'down';
+      const ex = r.left + SPOT.eyes[0] * r.width;
+      const ey = r.top + SPOT.eyes[1] * r.height;
+      if (actGaze) {
+        return gazeFrom((actGaze.x + 0.5) * r.width + r.left - ex, (actGaze.y + 0.5) * r.height + r.top - ey, r.width);
+      }
+      if (!pointer) return 'rest';
+      return gazeFrom(pointer.x - ex, pointer.y - ey, r.width);
+    }
+
+    function wake(now: number) {
+      if (!asleep) return;
+      asleep = false;
+      playSeq([{ id: 'half', ms: 170 }, { id: 'rest', ms: 260 }], now);
+      nextBlink = now + rand(2200, 5600);
+    }
+
+    function onInput(now: number) {
+      lastInput = now;
+      if (act) endAct(now);
+    }
+
+    // ── Actos idle ──
+    function placeFx(el: Element, p: P, rot: number, anchor: string) {
+      const w = root.clientWidth || getRect().width;
+      const h = root.clientHeight || getRect().height;
+      const x = (p.x + HALF) * w;
+      const y = (p.y + HALF) * h;
+      (el as HTMLElement).style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${anchor} rotate(${rot.toFixed(1)}deg)`;
+    }
+
+    function makeOnce() {
+      const fired = new Set<string>();
+      return (key: string, fn: () => void) => {
+        if (!fired.has(key)) {
+          fired.add(key);
+          fn();
+        }
+      };
+    }
+
+    const ACTS: { name: string; available: () => boolean; create: () => Omit<Act, 'start'> }[] = [
+      {
+        name: 'yawn',
+        available: () => !!pick('yawn', 'yawn1', 'yawn2'),
+        create: () => ({
+          name: 'yawn',
+          dur: 2800,
+          tick: (t) => {
+            const s = t / 1000;
+            actFace =
+              s < 0.35 ? pick('yawn1', 'yawn2', 'yawn')
+              : s < 0.7 ? pick('yawn2', 'yawn1', 'yawn')
+              : s < 2.0 ? pick('yawn', 'yawn2')
+              : s < 2.4 ? pick('yawn4', 'yawn2', 'yawn1')
+              : null;
+            actLean = s > 0.3 && s < 2.3 ? { x: 0, y: -0.02 } : null;
+          },
+          end: () => {},
+        }),
+      },
+      {
+        name: 'suspicious',
+        available: () => true,
+        create: () => ({
+          name: 'suspicious',
+          dur: 3600,
+          tick: (t) => {
+            const s = t / 1000;
+            if (s < 1.1) {
+              actGaze = { x: -1.2, y: -0.12 };
+              actLean = { x: -0.018, y: 0 };
+            } else if (s < 2.2) {
+              actGaze = { x: 1.2, y: -0.12 };
+              actLean = { x: 0.018, y: 0 };
+            } else {
+              actGaze = { x: -1.2, y: -0.1 };
+              actLean = { x: -0.008, y: 0.006 };
+              actFace = pick('raised', 'smug');
+            }
+          },
+          end: () => {},
+        }),
+      },
+      {
+        name: 'gum',
+        available: () => has('gum1'),
+        create: () => {
+          const once = makeOnce();
+          return {
+            name: 'gum',
+            dur: 4300,
+            tick: (t) => {
+              const s = t / 1000;
+              if (s < 3) {
+                const cyc = ['gum1', 'gum2', 'gum3', 'gum2'];
+                actFace = pick(cyc[Math.floor(s / 0.22) % 4], 'gum1');
+                actLean = { x: 0, y: Math.sin(s * 14) * 0.004 };
+              } else if (s < 3.6) {
+                actFace = pick('gumpop', 'gum3', 'gum1');
+                once('pop', () => jolt(0, -0.18));
+                actLean = null;
+              } else actFace = null;
+            },
+            end: () => {},
+          };
+        },
+      },
+      {
+        name: 'whistle',
+        available: () => has('whistle1'),
+        create: () => ({
+          name: 'whistle',
+          dur: 3800,
+          tick: (t) => {
+            const s = t / 1000;
+            actFace = Math.floor(s / 0.42) % 2 ? pick('whistle2', 'whistle1') : 'whistle1';
+            actLean = { x: Math.sin(s * 3.2) * 0.018, y: -0.006 };
+          },
+          end: () => {},
+        }),
+      },
+      {
+        name: 'sneeze',
+        available: () => has('sneeze1') || has('sneeze2'),
+        create: () => {
+          const once = makeOnce();
+          return {
+            name: 'sneeze',
+            dur: 1700,
+            tick: (t) => {
+              const s = t / 1000;
+              if (s < 0.65) {
+                actFace = pick('sneeze1', 'sneeze2');
+                actLean = { x: 0, y: -0.018 * ease(s / 0.6) };
+              } else if (s < 1.1) {
+                actFace = pick('sneeze2', 'sneeze1');
+                actLean = null;
+                once('achoo', () => jolt(0, 0.6));
+              } else actFace = null;
+            },
+            end: () => {},
+          };
+        },
+      },
+      {
+        name: 'snore',
+        available: () => true,
+        create: () => {
+          const once = makeOnce();
+          return {
+            name: 'snore',
+            dur: 7200,
+            tick: (t) => {
+              const s = t / 1000;
+              if (s < 0.7) actFace = pick('half', 'closed');
+              else if (s < 5.6) {
+                actFace = Math.floor((s - 0.7) / 1.2) % 2 ? pick('snore', 'closed') : pick('closed', 'half');
+                actLean = { x: 0.004, y: 0.01 + Math.max(0, Math.sin((s - 0.7) * 1.7)) * 0.018 };
+              } else if (s < 6.3) {
+                once('startle', () => jolt(0, -0.45));
+                actLean = null;
+                actFace = pick('shock', 'raised');
+              } else actFace = null;
+            },
+            end: () => {},
+          };
+        },
+      },
+      {
+        name: 'fly',
+        available: () => !!fly,
+        create: () => {
+          const once = makeOnce();
+          const side = Math.random() < 0.5 ? -1 : 1;
+          const ph = Math.random() * Math.PI * 2;
+          const from: P = { x: side * 1.0, y: -0.7 };
+          const flee: P = { x: -side * 1.05, y: -0.95 };
+          const nose = spotP('nose');
+          const wander = (s: number): P => ({
+            x: Math.cos(1.35 * s + ph) * 0.42 * side,
+            y: -0.12 + Math.sin(2.2 * s + ph) * 0.3,
+          });
+          let prev: P = { ...from };
+          let rot = 0;
+          fly!.classList.add('is-on');
+          return {
+            name: 'fly',
+            dur: 8800,
+            tick: (t) => {
+              const s = t / 1000;
+              const d = sampleDisp(nose.x, nose.y);
+              const noseNow = { x: nose.x + d.x, y: nose.y + d.y - 0.01 };
+              let pos: P;
+              actFace = null;
+              if (s < 4.2) {
+                const w = wander(s);
+                const k = ease(s / 1.0);
+                pos = { x: lerp(from.x, w.x, k), y: lerp(from.y, w.y, k) };
+                actGaze = pos;
+              } else if (s < 5.0) {
+                const w = wander(4.2);
+                const k = ease((s - 4.2) / 0.8);
+                pos = { x: lerp(w.x, noseNow.x, k), y: lerp(w.y, noseNow.y, k) };
+                actGaze = pos;
+              } else if (s < 6.9) {
+                pos = noseNow;
+                once('land', () => {
+                  fly!.classList.add('is-landed');
+                  poke(nose, 0, 0.12, 0.04);
+                });
+                actGaze = null;
+                actFace = 'cross';
+              } else if (s < 7.4) {
+                pos = noseNow;
+                actFace = pick('sneeze1', 'cross');
+              } else {
+                once('achoo', () => {
+                  jolt(0, 0.55);
+                  fly!.classList.remove('is-landed');
+                });
+                actFace = s < 7.8 ? pick('sneeze2', 'sneeze1') : null;
+                const k = ease((s - 7.4) / 1.2);
+                pos = { x: lerp(noseNow.x, flee.x, k), y: lerp(noseNow.y, flee.y, k) };
+                actGaze = pos;
+              }
+              const vxp = pos.x - prev.x;
+              const vyp = pos.y - prev.y;
+              if (Math.abs(vxp) + Math.abs(vyp) > 1e-4) {
+                const target = (Math.atan2(vyp, vxp) * 180) / Math.PI + 90;
+                let dRot = ((target - rot + 540) % 360) - 180;
+                rot += dRot * 0.25;
+              }
+              prev = pos;
+              placeFx(fly!, pos, rot, 'translate(-50%, -50%)');
+            },
+            end: () => {
+              fly!.classList.remove('is-on', 'is-landed');
+            },
+          };
+        },
+      },
+      {
+        name: 'hand',
+        available: () => !!hand,
+        create: () => {
+          const once = makeOnce();
+          const cheek = spotP('cheekR');
+          const from: P = { x: 1.05, y: cheek.y + 0.06 };
+          hand!.classList.add('is-on');
+          return {
+            name: 'hand',
+            dur: 4600,
+            tick: (t) => {
+              const s = t / 1000;
+              let pos: P;
+              if (s < 1.1) {
+                const k = ease(s / 1.1);
+                pos = { x: lerp(from.x, cheek.x + 0.01, k), y: lerp(from.y, cheek.y, k) };
+              } else if (s < 2.9) {
+                once('pinch', () => {
+                  hand!.classList.add('is-pinching');
+                  setPull(cheek, 0.06, 'act');
+                });
+                const k = ease((s - 1.1) / 0.7);
+                pdx = 0.085 * k + Math.sin(s * 18) * 0.006 * k;
+                pdy = 0.012 * k;
+                pos = { x: cheek.x + 0.01 + pdx * 0.92, y: cheek.y + pdy * 0.92 };
+                actFace = s > 1.3 ? 'ouch' : null;
+              } else {
+                once('release', () => {
+                  hand!.classList.remove('is-pinching');
+                  if (pullOwner === 'act') releasePull();
+                });
+                actFace = s < 3.8 ? 'scrunch' : null;
+                const k = ease((s - 2.9) / 1.3);
+                const st = { x: cheek.x + 0.01 + 0.085 * 0.92, y: cheek.y + 0.011 };
+                pos = { x: lerp(st.x, from.x, k), y: lerp(st.y, from.y, k) };
+              }
+              placeFx(hand!, pos, 0, 'translate(-8.6%, -50.5%)');
+            },
+            end: () => {
+              hand!.classList.remove('is-on', 'is-pinching');
+            },
+          };
+        },
+      },
+    ];
+
+    function startAct(now: number) {
+      let pool = ACTS.filter((a) => a.available());
+      if (pool.length > 1) pool = pool.filter((a) => a.name !== lastActName);
+      if (!pool.length) return;
+      const def = pool[(Math.random() * pool.length) | 0];
+      act = { ...def.create(), start: now };
+      lastActName = def.name;
+    }
+
+    function endAct(now: number) {
+      if (!act) return;
+      act.end();
+      act = null;
+      actFace = null;
+      actGaze = null;
+      actLean = null;
+      if (pullOwner === 'act') releasePull();
+      lastActEnd = now;
+      idleDelay = rand(30000, 45000);
+    }
+
+    // ── Lógica por frame ──
+    function logic(now: number, dt: number) {
+      // hover por zonas (80 ms)
+      if (hoverZone && !hold && HOVER_FACE[hoverZone] && now - hoverSince >= HOVER_MS) hoverExpr = HOVER_FACE[hoverZone];
+      else if (!hoverZone || hold) hoverExpr = null;
+
+      // sacudida del cursor
+      shake *= Math.exp(-dt / 0.6);
+      if (shake > 3.2) {
+        windTime += dt;
+        if (!mood || mood.tag === 'shake') {
+          if (windTime > 1.6) {
+            setMood('sick', 2000, 'sick');
+            windTime = 0;
+            shake = 0;
+          } else setMood('wind', 450, 'shake');
+        }
+      } else windTime = Math.max(0, windTime - dt * 0.5);
+
+      // parpadeo
+      if (now >= nextBlink) {
+        if (!asleep && !seq && !mood && !hoverExpr && !actFace && hairColor === 'rest') blinkStart = now;
+        nextBlink = now + rand(2200, 5600);
+      }
+
+      // inclinación hacia el cursor
+      let tx = 0, ty = 0;
+      if (asleep) ty = 0.012;
+      else if (actLean) {
+        tx = actLean.x;
+        ty = actLean.y;
+      } else if (now < dizzyUntil) {
+        const a = ((now - dizzyStart) / 1000) * 9;
+        const k = (dizzyUntil - now) / (dizzyUntil - dizzyStart);
+        tx = Math.cos(a) * 0.03 * k;
+        ty = Math.sin(a) * 0.02 * k;
+      } else if (pointer) {
+        const r = getRect();
+        const cx = r.left + 0.5 * r.width;
+        const cy = r.top + 0.4 * r.height;
+        tx = clamp((pointer.x - cx) / (r.width * 1.6), -1, 1) * 0.032;
+        ty = clamp((pointer.y - cy) / (r.height * 1.6), -1, 1) * 0.022;
+      }
+      ltx = tx;
+      lty = ty;
+
+      // actos idle
+      if (act) {
+        const t = now - act.start;
+        if (t >= act.dur) endAct(now);
+        else act.tick(t, now);
+      } else if (
+        !reduce && !asleep && !hold && !seq && !mood && visible && ready &&
+        now - Math.max(lastInput, lastActEnd) > idleDelay
+      ) {
+        startAct(now);
+      }
+    }
+
+    const leanMoving = () =>
+      Math.abs(ltx - lx) + Math.abs(lty - ly) > 1e-5 || Math.abs(lvx) + Math.abs(lvy) > 1e-5;
+
+    function draw(now: number) {
+      if (!texB) return;
+      gl.viewport(0, 0, canvas!.width, canvas!.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texA);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, texB);
+      gl.uniform1f(uMix, clamp((now - fadeStart) / FADE_MS, 0, 1));
+      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+      if (!live) {
+        live = true;
+        root.classList.add('is-live');
+      }
+    }
+
+    let lastT = performance.now();
+    function frame(now: number) {
+      raf = requestAnimationFrame(frame);
+      now0 = now;
+      const dt = Math.min(0.1, Math.max(0, (now - lastT) / 1000));
+      lastT = now;
+      if (!ready) return;
+      logic(now, dt);
+      showFace(computeFace(now), now);
+
+      if (pullOn || !quiet || leanMoving()) {
+        acc += dt;
+        let n = 0;
+        while (acc >= H && n < MAX_STEPS) {
+          substep();
+          acc -= H;
+          n++;
+        }
+        if (n >= MAX_STEPS) acc = 0; // descarta atraso: nunca explota en picos
+        quiet = !pullOn && maxU < 2e-5 && maxV < 2e-4 && !leanMoving();
+        compose();
+        needsDraw = true;
+      } else acc = 0;
+
+      if (now - fadeStart < FADE_MS) needsDraw = true;
+      if (needsDraw) {
+        draw(now);
+        needsDraw = false;
+      }
+    }
+
+    function startLoop() {
+      if (raf || destroyed) return;
+      lastT = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    function stopLoop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    // ── Eventos ──
+    const opts = { signal, passive: true } as AddEventListenerOptions;
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        const now = performance.now();
+        onInput(now);
+        wake(now);
+        // velocidad / sacudida
+        const dtm = Math.max(1, now - lastMoveT);
+        const vxPx = ((e.clientX - lastMX) / dtm) * 1000;
+        const vyPx = ((e.clientY - lastMY) / dtm) * 1000;
+        const fresh = now - lastMoveT < 100;
+        lastMoveT = now;
+        lastMX = e.clientX;
+        lastMY = e.clientY;
+        pointer = { x: e.clientX, y: e.clientY, type: e.pointerType };
+        if (fresh && Math.abs(vxPx) > 900) {
+          const dir = Math.sign(vxPx);
+          if (shakeDir && dir !== shakeDir) shake += 1;
+          shakeDir = dir;
+        }
+        if (!ready) return;
+
+        const p = toPortrait(e.clientX, e.clientY);
+        if (hold && e.pointerId === hold.id) {
+          const rx = p.x - hold.start.x;
+          const ry = p.y - hold.start.y;
+          const L = Math.hypot(rx, ry);
+          hold.L = L;
+          hold.maxL = Math.max(hold.maxL, L);
+          if (L >= TAP_L) hold.dragging = true;
+          const dl = L > 1e-6 ? (LIM * Math.tanh(L / LIM)) / L : 0; // límite asintótico
+          pdx = rx * dl;
+          pdy = ry * dl;
+          quiet = false;
+          if (hold.dragging) {
+            const stretchFace = hold.verticalGrab || Math.abs(ry) > Math.abs(rx) * 1.15 ? 'shock' : 'ouch';
+            mood = { id: stretchFace, until: Infinity, tag: 'hold' };
+          }
+          return;
+        }
+
+        const h = hitTest(p);
+        root.style.cursor = h.hit ? 'grab' : '';
+        if (debug) updateDebug(h);
+        if (h.hit && e.pointerType === 'mouse') {
+          const r = getRect();
+          const k = clamp(dtm / 16.7, 0, 2) * 0.12;
+          let pvx = vxPx / r.width;
+          let pvy = vyPx / r.height;
+          const sp = Math.hypot(pvx, pvy);
+          if (sp > 4) {
+            pvx *= 4 / sp;
+            pvy *= 4 / sp;
+          }
+          if (fresh) poke(h.rest, pvx * k, pvy * k);
+        }
+        const zone = h.hit && e.pointerType === 'mouse' ? h.zone : null;
+        if (zone !== hoverZone) {
+          hoverZone = zone;
+          hoverSince = now;
+          hoverExpr = null;
+        }
+      },
+      opts,
+    );
+
+    root.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const now = performance.now();
+        onInput(now);
+        wake(now);
+        pointer = { x: e.clientX, y: e.clientY, type: e.pointerType };
+        if (!ready) return;
+        const h = hitTest(toPortrait(e.clientX, e.clientY));
+        if (!h.hit) return;
+        if (e.pointerType === 'mouse') e.preventDefault();
+        const verticalGrab =
+          h.zone === 'hair' || h.zone === 'brow' || h.zone === 'chin' ||
+          h.v < SPOT.eyes[1] - 0.03 || h.v > SPOT.mouth[1] + 0.03;
+        hold = { id: e.pointerId, start: toPortrait(e.clientX, e.clientY), t0: now, L: 0, maxL: 0, zone: h.zone, verticalGrab, dragging: false };
+        try {
+          root.setPointerCapture(e.pointerId);
+        } catch {
+          /* noop */
+        }
+        setPull(h.rest, 0.13, 'user');
+        hoverExpr = null;
+        mood = { id: 'shock', until: Infinity, tag: 'hold' };
+        root.style.cursor = 'grabbing';
+      },
+      { signal },
+    );
+
+    function endHold(e: PointerEvent, cancelled: boolean) {
+      if (!hold || e.pointerId !== hold.id) return;
+      const now = performance.now();
+      const hh = hold;
+      hold = null;
+      const startRest = (() => {
+        // punto de reposo aproximado del agarre (para el impulso del tap)
+        const s = sampleDisp(hh.start.x, hh.start.y);
+        return { x: hh.start.x - s.x, y: hh.start.y - s.y };
+      })();
+      if (pullOwner === 'user') releasePull();
+      if (mood?.tag === 'hold') mood = null;
+      const afterHit = hitTest(toPortrait(e.clientX, e.clientY));
+      root.style.cursor = afterHit.hit ? 'grab' : '';
+      if (cancelled) return;
+      if (!hh.dragging && now - hh.t0 < TAP_MS && hh.L < TAP_L) tap(hh.zone, startRest, now);
+      else if (hh.dragging) release(hh.maxL, now);
+    }
+    window.addEventListener('pointerup', (e) => endHold(e, false), opts);
+    window.addEventListener('pointercancel', (e) => endHold(e, true), opts);
+    root.addEventListener(
+      'pointerleave',
+      () => {
+        hoverZone = null;
+        hoverExpr = null;
+        if (!hold) root.style.cursor = '';
+      },
+      opts,
+    );
+
+    // en touch: si el dedo agarró la cara, bloquea el scroll mientras estira
+    root.addEventListener(
+      'touchmove',
+      (e) => {
+        if (hold) e.preventDefault();
+      },
+      { signal, passive: false },
+    );
+
+    function tap(zone: string | null, p: P, now: number) {
+      press(p, 0.5);
+      switch (zone) {
+        case 'brow':
+          setMood('angry', 1500);
+          break;
+        case 'eyeL':
+        case 'eyeR':
+          setMood('ouch', 900);
+          jolt(0, -0.12);
+          break;
+        case 'nose':
+          mood = null;
+          playSeq(
+            [
+              { id: 'sneeze1', ms: 520 },
+              { id: 'sneeze2', ms: 380, fn: () => jolt(0, 0.55) },
+              { id: null, ms: 120 },
+            ],
+            now,
+          );
+          break;
+        case 'mouth':
+          setMood('tongue', 1300);
+          break;
+        case 'cheek':
+          setMood('puff', 1300);
+          break;
+        case 'chin':
+          setMood('laugh', 1600);
+          break;
+        case 'hair': {
+          const cycle = ['pink', 'blue', 'blonde', 'rest'].filter((id) => id === 'rest' || has(id));
+          if (cycle.length > 1) {
+            const i = cycle.indexOf(hairColor);
+            hairColor = cycle[(i + 1) % cycle.length];
+          }
+          jolt(0, -0.1);
+          break;
+        }
+      }
+    }
+
+    function release(maxL: number, now: number) {
+      pulls = pulls.filter((t) => now - t < 14000);
+      pulls.push(now);
+      if (pulls.length >= 8 && has('cry')) {
+        setMood('cry', 2600);
+        pulls = [];
+      } else if (pulls.length >= 5 && has('angry')) setMood('angry', 1800);
+      else if (maxL > 0.2 && has('dizzy')) {
+        setMood('dizzy', 1600);
+        dizzyStart = now;
+        dizzyUntil = now + 1600;
+      } else setMood('scrunch', 1400);
+    }
+
+    // Botones CTA del portfolio
+    const moodTarget = (e: Event) => {
+      const t = e.target;
+      return t instanceof Element && t.matches('[data-portrait-mood]') ? (t as HTMLElement) : null;
+    };
+    const enterMood = (e: Event) => {
+      const el = moodTarget(e);
+      if (!el) return;
+      const now = performance.now();
+      onInput(now);
+      wake(now);
+      mood = { id: el.dataset.portraitMood || 'grin', until: Infinity, tag: 'cta' };
+    };
+    const leaveMood = (e: Event) => {
+      if (!moodTarget(e)) return;
+      if (mood?.tag === 'cta') setMood('grin', 700, 'grin');
+    };
+    document.addEventListener('pointerenter', enterMood, { signal, capture: true });
+    document.addEventListener('pointerleave', leaveMood, { signal, capture: true });
+    document.addEventListener('focusin', enterMood, { signal });
+    document.addEventListener('focusout', leaveMood, { signal });
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const now = performance.now();
+        rectT = 0;
+        onInput(now);
+        wake(now);
+        scrollUntil = now + 500;
+      },
+      opts,
+    );
+    window.addEventListener('resize', () => (rectT = 0), opts);
+    window.addEventListener('keydown', () => onInput(performance.now()), opts);
+
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    mq.addEventListener('change', (e) => (reduce = e.matches), { signal });
+
+    canvas.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        stopLoop();
+        root.classList.remove('is-live');
+      },
+      { signal },
+    );
+
+    // ── Observers ──
+    const ro = new ResizeObserver(() => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        needsDraw = true;
+      }
+      rectT = 0;
+    });
+    ro.observe(canvas);
+
+    const heroEl = root.closest('section') || root;
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((en) => en.isIntersecting);
+        if (visible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0 },
+    );
+    io.observe(heroEl);
+
+    // ── Debug de zonas ──
+    let debugLabel: HTMLElement | null = null;
+    function buildDebug() {
+      const svg = root.querySelector('.lp-debug-svg');
+      debugLabel = root.querySelector('.lp-debug-label');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const mk = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        svg.appendChild(el);
+        return el;
+      };
+      // círculo de la máscara
+      mk('circle', { cx: 0.5, cy: 0.22, r: MASK_R0, fill: 'none', stroke: '#111827', 'stroke-dasharray': '4 4', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', opacity: 0.35 });
+      [...ZONES].reverse().forEach((z) => {
+        const color = ZONE_COLORS[z.name] || '#111827';
+        const common = { fill: color, 'fill-opacity': 0.18, stroke: color, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' };
+        if (z.shape === 'ellipse') mk('ellipse', { cx: z.cx, cy: z.cy, rx: z.rx, ry: z.ry, ...common });
+        else mk('rect', { x: z.x0, y: z.y0, width: z.x1 - z.x0, height: z.y1 - z.y0, ...common });
+        const lx2 = z.shape === 'ellipse' ? z.cx : (z.x0 + z.x1) / 2;
+        const ly2 = z.shape === 'ellipse' ? z.cy - z.ry - 0.006 : z.y0 + 0.03;
+        const txt = mk('text', { x: lx2, y: ly2, 'font-size': 0.026, 'text-anchor': 'middle', fill: color, 'font-family': 'monospace', 'font-weight': 700 });
+        txt.textContent = z.name;
+      });
+      for (const [name, [u, v]] of Object.entries(SPOT)) {
+        mk('circle', { cx: u, cy: v, r: 0.008, fill: '#111827', stroke: '#fff', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' });
+        const t = mk('text', { x: u + 0.012, y: v + 0.008, 'font-size': 0.02, fill: '#111827', 'font-family': 'monospace' });
+        t.textContent = name;
+      }
+    }
+    function updateDebug(h: { hit: boolean; u: number; v: number; zone: string | null }) {
+      if (!debugLabel) return;
+      debugLabel.textContent = `${h.zone ?? (h.hit ? 'face' : '—')} · u ${h.u.toFixed(3)} v ${h.v.toFixed(3)}`;
+    }
+    if (debug) buildDebug();
+
+    // ── Arranque: rest primero, luego el resto en segundo plano ──
+    compose();
+    (async () => {
+      const closedP = loadTex('closed');
+      const okRest = await loadTex('rest');
+      if (destroyed) return;
+      if (!okRest) return; // sin textura base: queda el <img>
+      buildAlpha(imgs.get('rest')!);
+      await Promise.race([closedP, new Promise((r) => setTimeout(r, 400))]);
+      if (destroyed) return;
+      ready = true;
+      needsDraw = true;
+      startLoop();
+      const queue = LOAD_ORDER.filter((id) => !imgs.has(id) && id !== 'closed');
+      const worker = async () => {
+        while (queue.length && !destroyed) await loadTex(queue.shift()!);
+      };
+      await Promise.all([worker(), worker(), worker()]);
+    })();
+
+    return () => {
+      destroyed = true;
+      stopLoop();
+      ac.abort();
+      ro.disconnect();
+      io.disconnect();
+      if (act) {
+        act.end();
+        act = null;
+      }
+      gpu.forEach((t) => gl.deleteTexture(t.tex));
+      gpu.clear();
+      imgs.clear();
+      gl.deleteBuffer(uvBuf);
+      gl.deleteBuffer(dynBuf);
+      gl.deleteBuffer(idxBuf);
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    };
+  }
+
+  // ───────────────────────── Ciclo de vida Astro ─────────────────────────
+  const instances = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-living-portrait]').forEach((el) => {
+      if (!instances.has(el)) instances.set(el, createPortrait(el));
+    });
+  }
+  function teardown() {
+    instances.forEach((destroy) => destroy());
+    instances.clear();
+  }
+
+  document.addEventListener('astro:page-load', boot);
+  document.addEventListener('astro:before-swap', teardown);
+  boot();
+</script>

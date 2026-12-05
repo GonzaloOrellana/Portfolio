@@ -371,6 +371,10 @@ body {
 }
 
 /* Hero Wrapper Container Constraints */
+#home {
+  overflow-x: clip;
+}
+
 .hero-wrapper {
   max-width: var(--hero-max);
   width: 100%;
@@ -382,6 +386,7 @@ body {
   min-height: 0;
   justify-content: center;
   gap: clamp(16px, 2.5vh, 28px);
+  overflow: visible;
 }
 
 @media (min-width: 1024px) {
@@ -396,6 +401,7 @@ body {
   grid-template-columns: 1fr;
   align-items: center;
   gap: clamp(14px, 2vh, 20px);
+  overflow: visible;
 }
 
 @media (min-width: 1024px) {
@@ -603,6 +609,8 @@ body {
   justify-content: center;
   align-items: center;
   width: 100%;
+  overflow: visible;
+  z-index: 10;
 }
 
 @media (min-width: 1024px) {
