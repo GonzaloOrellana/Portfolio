@@ -38,6 +38,10 @@ try {
 } catch {
   manifest = null; // el cliente sondeará las texturas por su cuenta
 }
+const initialImg =
+  manifest?.find((f) => /^closed\.(webp|png)$/i.test(f)) ??
+  manifest?.find((f) => /^rest\.(webp|png)$/i.test(f)) ??
+  'rest.png';
 ---
 
 <div
@@ -50,7 +54,7 @@ try {
 >
   <img
     class="lp-fallback"
-    src={`${base}rest.png`}
+    src={`${base}${initialImg}`}
     alt={alt}
     width="340"
     height="340"
@@ -992,6 +996,8 @@ try {
     let live = false;
     let visible = true;
     let asleep = true;
+    let introLocked = document.documentElement.classList.contains('intro');
+    let wakeTimer = 0;
     let seq: { frames: Frame[]; start: number; idx: number } | null = null;
     let mood: { id: string; until: number; tag?: string } | null = null;
     let hoverZone: string | null = null;
@@ -1078,10 +1084,12 @@ try {
       return gazeFrom(pointer.x - ex, pointer.y - ey, r.width);
     }
 
-    function wake(now: number) {
-      if (!asleep) return;
+    function wake(now: number, force = false) {
+      if (!asleep || (introLocked && !force)) return;
+      introLocked = false;
       asleep = false;
-      playSeq([{ id: 'half', ms: 170 }, { id: 'rest', ms: 260 }], now);
+      rectT = 0;
+      playSeq([{ id: 'half', ms: 170 }, { id: 'rest', ms: 240 }], now);
       nextBlink = now + rand(2200, 5600);
     }
 
@@ -1521,7 +1529,7 @@ try {
           if (shakeDir && dir !== shakeDir) shake += 1;
           shakeDir = dir;
         }
-        if (!ready) return;
+        if (!ready || introLocked) return;
 
         const p = toPortrait(e.clientX, e.clientY);
         if (hold && e.pointerId === hold.id) {
@@ -1575,7 +1583,7 @@ try {
         onInput(now);
         wake(now);
         pointer = { x: e.clientX, y: e.clientY, type: e.pointerType };
-        if (!ready) return;
+        if (!ready || introLocked) return;
         const h = hitTest(toPortrait(e.clientX, e.clientY));
         if (!h.hit) return;
         if (e.pointerType === 'mouse') e.preventDefault();
@@ -1803,20 +1811,49 @@ try {
     }
     if (debug) buildDebug();
 
-    // ── Arranque: rest primero, luego el resto en segundo plano ──
+    // ── Sincronización con el intro zoom de primera visita ──
+    let introMo: MutationObserver | null = null;
+    if (introLocked) {
+      const appEl = document.getElementById('app-container');
+      appEl?.addEventListener(
+        'animationend',
+        (e) => {
+          if ((e as AnimationEvent).animationName === 'introZoom') {
+            clearTimeout(wakeTimer);
+            wakeTimer = window.setTimeout(() => wake(performance.now(), true), 120);
+          }
+        },
+        { signal },
+      );
+      introMo = new MutationObserver(() => {
+        if (!document.documentElement.classList.contains('intro')) {
+          introMo?.disconnect();
+          clearTimeout(wakeTimer);
+          wake(performance.now(), true);
+        }
+      });
+      introMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // ── Arranque: rest + closed + half primero, luego el resto en segundo plano ──
     compose();
     (async () => {
-      const closedP = loadTex('closed');
+      const blinkP = Promise.all([loadTex('closed'), loadTex('half')]);
       const okRest = await loadTex('rest');
       if (destroyed) return;
       if (!okRest) return; // sin textura base: queda el <img>
       buildAlpha(imgs.get('rest')!);
-      await Promise.race([closedP, new Promise((r) => setTimeout(r, 400))]);
+      await Promise.race([blinkP, new Promise((r) => setTimeout(r, 400))]);
       if (destroyed) return;
       ready = true;
       needsDraw = true;
       startLoop();
-      const queue = LOAD_ORDER.filter((id) => !imgs.has(id) && id !== 'closed');
+      if (introLocked && !document.documentElement.classList.contains('intro')) {
+        wake(performance.now(), true);
+      } else if (!introLocked) {
+        wakeTimer = window.setTimeout(() => wake(performance.now()), 280);
+      }
+      const queue = LOAD_ORDER.filter((id) => !imgs.has(id));
       const worker = async () => {
         while (queue.length && !destroyed) await loadTex(queue.shift()!);
       };
@@ -1825,6 +1862,8 @@ try {
 
     return () => {
       destroyed = true;
+      clearTimeout(wakeTimer);
+      introMo?.disconnect();
       stopLoop();
       ac.abort();
       ro.disconnect();
