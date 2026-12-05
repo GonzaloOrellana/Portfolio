@@ -1422,12 +1422,6 @@ const initialImg =
         const k = (dizzyUntil - now) / (dizzyUntil - dizzyStart);
         tx = Math.cos(a) * 0.03 * k;
         ty = Math.sin(a) * 0.02 * k;
-      } else if (pointer) {
-        const r = getRect();
-        const cx = r.left + 0.5 * r.width;
-        const cy = r.top + 0.4 * r.height;
-        tx = clamp((pointer.x - cx) / (r.width * 1.6), -1, 1) * 0.032;
-        ty = clamp((pointer.y - cy) / (r.height * 1.6), -1, 1) * 0.022;
       }
       ltx = tx;
       lty = ty;
@@ -1553,24 +1547,7 @@ const initialImg =
         const h = hitTest(p);
         root.style.cursor = h.hit ? 'grab' : '';
         if (debug) updateDebug(h);
-        if (h.hit && e.pointerType === 'mouse') {
-          const r = getRect();
-          const k = clamp(dtm / 16.7, 0, 2) * 0.12;
-          let pvx = vxPx / r.width;
-          let pvy = vyPx / r.height;
-          const sp = Math.hypot(pvx, pvy);
-          if (sp > 4) {
-            pvx *= 4 / sp;
-            pvy *= 4 / sp;
-          }
-          if (fresh) poke(h.rest, pvx * k, pvy * k);
-        }
-        const zone = h.hit && e.pointerType === 'mouse' ? h.zone : null;
-        if (zone !== hoverZone) {
-          hoverZone = zone;
-          hoverSince = now;
-          hoverExpr = null;
-        }
+        // Hover: sin frote ni expresiones; la cara solo reacciona al click/arrastre.
       },
       opts,
     );
