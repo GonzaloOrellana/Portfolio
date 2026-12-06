@@ -4,7 +4,6 @@ export interface StatItem {
   suffix: string;
   initial: string;
   label: string;
-  delayClass: string;
 }
 
 export interface CertificateLink {
@@ -35,9 +34,9 @@ export interface TestimonialItem {
 }
 
 export const stats: StatItem[] = [
-  { target: 9, prefix: '+', suffix: '', initial: '+0', label: 'Proyectos Completados', delayClass: 'delay-100' },
-  { target: 4, prefix: '+', suffix: '', initial: '+0', label: 'Testimonios de Clientes', delayClass: 'delay-200' },
-  { target: 100, prefix: '', suffix: '%', initial: '0%', label: 'Clientes Satisfechos', delayClass: 'delay-300' },
+  { target: 9, prefix: '+', suffix: '', initial: '+0', label: 'Proyectos Completados' },
+  { target: 4, prefix: '+', suffix: '', initial: '+0', label: 'Testimonios de Clientes' },
+  { target: 100, prefix: '', suffix: '%', initial: '0%', label: 'Clientes Satisfechos' },
 ];
 
 export const courses: CourseItem[] = [

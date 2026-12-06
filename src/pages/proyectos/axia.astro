@@ -27,7 +27,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro';
   <!-- El Desafío (Texto + Imagen a la derecha) -->
   <div class="pdetail-split reveal-up">
     <div class="pdetail-content">
-      <h3>El Desafío</h3>
+      <h2>El Desafío</h2>
       <p>
         Todos los días, al terminar de atender, Pablo hacía lo mismo: abría la agenda, miraba quién venía al día
         siguiente y escribía por WhatsApp a cada paciente, uno por uno, para recordarle el turno. Después le tocaba
@@ -62,7 +62,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro';
       />
     </div>
     <div class="pdetail-content">
-      <h3>La Solución</h3>
+      <h2>La Solución</h2>
       <p>
         Diseñé en Figma y desarrollé Axia alrededor de una idea: que Pablo no tenga que volver a recordarle un turno a
         nadie. Un día antes de cada sesión, el sistema le manda solo al paciente un mensaje de WhatsApp con la fecha, la
@@ -81,42 +81,42 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro';
 
   <!-- Cómo funciona el recordatorio (3 pasos) -->
   <div class="pdetail-content reveal-up">
-    <h3>Cómo funciona el recordatorio</h3>
+    <h2>Cómo funciona el recordatorio</h2>
     <div class="pdetail-highlights pdetail-steps-3">
       <div class="pdetail-highlight pdetail-step-card">
-        <div class="pdetail-step-icon">
+        <div class="pdetail-step-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
             <polyline points="12 6 12 12 16 14"></polyline>
           </svg>
           <span class="pdetail-step-badge">Paso 1</span>
         </div>
-        <h4>24 horas antes</h4>
+        <h3>24 horas antes</h3>
         <p>
           Axia le envía al paciente un recordatorio por WhatsApp con la fecha, la hora y el consultorio. El mensaje
           nunca incluye datos clínicos.
         </p>
       </div>
       <div class="pdetail-highlight pdetail-step-card">
-        <div class="pdetail-step-icon">
+        <div class="pdetail-step-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             <polyline points="9 10 11 12 15 8"></polyline>
           </svg>
           <span class="pdetail-step-badge">Paso 2</span>
         </div>
-        <h4>El paciente responde</h4>
+        <h3>El paciente responde</h3>
         <p>Toca <strong>Confirmo</strong> o <strong>Cancelo</strong>, sin escribir nada.</p>
       </div>
       <div class="pdetail-highlight pdetail-step-card">
-        <div class="pdetail-step-icon">
+        <div class="pdetail-step-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
             <polyline points="22 4 12 14.01 9 11.01"></polyline>
           </svg>
           <span class="pdetail-step-badge">Paso 3</span>
         </div>
-        <h4>La agenda se actualiza sola</h4>
+        <h3>La agenda se actualiza sola</h3>
         <p>
           El turno confirmado se pone verde. El cancelado libera el horario y le avisa a Pablo en la pantalla de inicio.
         </p>
@@ -146,7 +146,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro';
 
   <!-- Seguridad y Resultados -->
   <div class="pdetail-content reveal-up">
-    <h3>Seguridad y Resultados</h3>
+    <h2>Seguridad y Resultados</h2>
     <p>
       Como se trata de información de salud, el sistema se pensó desde el principio para cuidar los datos de cada
       paciente: los estudios y archivos son privados y se abren únicamente con enlaces temporales, la sesión se cierra

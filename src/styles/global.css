@@ -3,12 +3,12 @@
   --font-heading: 'Fustat', sans-serif;
   --font-body: 'Inter', sans-serif;
   --blue-primary: #0084ff;
-  --blue-cta: rgba(0, 132, 255, 0.8);
+  --blue-cta: rgba(0, 110, 230, 0.94);
   --blue-glow-1: #60B1FF;
   --blue-glow-2: #319AFF;
   --orange-star: #FF801E;
   --hero-max: 1440px;
-  --container-max: 1200px;
+  --container-max: 1440px;
   --container-pad-x: clamp(20px, 3vw, 40px);
 }
 
@@ -88,6 +88,18 @@ body {
 
 .z-10 {
   z-index: 10;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Background Glow wrapper - must sit behind the content */
@@ -235,7 +247,7 @@ body {
 .mobile-menu {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 50%;
+  width: min(78vw, 300px);
   background: rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
@@ -245,12 +257,15 @@ body {
   padding: calc(80px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
   border-right: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 20px 0 40px rgba(0, 0, 0, 0.05);
+  visibility: hidden;
   transform: translateX(-100%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.4s;
 }
 
 .mobile-menu.open {
+  visibility: visible;
   transform: translateX(0);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
 }
 
 .close-btn {
@@ -660,30 +675,6 @@ body {
   }
 }
 
-.hero-photo {
-  width: 100%;
-  max-width: min(340px, 38vh);
-  max-height: min(340px, 38vh);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: top;
-  pointer-events: none;
-  box-shadow: none;
-  filter: none;
-  -webkit-filter: none;
-  mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
-  -webkit-mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
-}
-
-@media (max-width: 1023px) {
-  .hero-photo {
-    max-width: 260px;
-    max-height: 260px;
-    margin: 0 auto;
-  }
-}
-
 /* Footer Section - "Trusted by" */
 .trusted-section {
   display: flex;
@@ -701,7 +692,7 @@ body {
 
 .trusted-text {
   font-size: 14px;
-  color: #888;
+  color: #666;
   font-weight: 500;
   margin-bottom: 16px;
   text-transform: uppercase;
@@ -799,11 +790,6 @@ body {
     font-size: 17px;
     line-height: 1.55;
     margin-bottom: 28px;
-  }
-
-  .hero-photo {
-    max-width: 350px;
-    max-height: 350px;
   }
 
   .primary-cta,
@@ -1015,7 +1001,7 @@ body {
 
 .project-desc {
   font-size: 13px;
-  color: #888;
+  color: #666;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
@@ -1211,7 +1197,7 @@ body {
 .service-arrow {
   display: flex;
   align-items: center;
-  color: #888;
+  color: #666;
   position: relative;
   transition: all 0.3s ease;
   width: fit-content;
@@ -1336,7 +1322,7 @@ body {
   gap: 20px;
 }
 
-.sdetail-panel h4 {
+.sdetail-panel :is(h2, h4) {
   font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 700;
@@ -1709,7 +1695,7 @@ body {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #888;
+  color: #666;
   font-weight: 600;
 }
 
@@ -1805,7 +1791,7 @@ body {
   gap: 16px;
 }
 
-.pdetail-content h3 {
+.pdetail-content :is(h2, h3) {
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 700;
@@ -1870,7 +1856,7 @@ body {
   box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.5), 0 8px 20px rgba(0, 0, 0, 0.03);
 }
 
-.pdetail-highlight h4 {
+.pdetail-highlight :is(h3, h4) {
   font-family: var(--font-heading);
   font-size: 18px;
   font-weight: 700;
@@ -1979,7 +1965,7 @@ body {
   gap: 12px;
 }
 
-.pdetail-tutorial-header h4 {
+.pdetail-tutorial-header :is(h3, h4) {
   margin: 0;
   font-family: var(--font-heading);
   font-size: 18px;
@@ -2050,7 +2036,7 @@ body {
   margin: 24px auto 0;
 }
 
-.pdetail-cta-section h3 {
+.pdetail-cta-section :is(h2, h3) {
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 700;
@@ -2079,7 +2065,7 @@ body {
   box-shadow: 0 4px 20px rgba(0, 132, 255, 0.04);
 }
 
-.modern-cta-card h3 {
+.modern-cta-card :is(h2, h3) {
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 700;
@@ -2205,7 +2191,7 @@ body {
   align-items: center;
 }
 
-.about-profile h3 {
+.about-profile :is(h2, h3) {
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 800;
@@ -2271,8 +2257,16 @@ body {
     position: static;
     height: 100%;
     min-height: 0;
-    justify-content: center;
+    justify-content: flex-start;
     overflow-y: auto;
+  }
+
+  .about-profile > :first-child {
+    margin-top: auto;
+  }
+
+  .about-profile > :last-child {
+    margin-bottom: auto;
   }
 
   .about-content {
@@ -2322,7 +2316,7 @@ body {
   min-width: 0;
 }
 
-.about-panel h4 {
+.about-panel :is(h2, h4) {
   font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 700;
@@ -2561,7 +2555,7 @@ body {
 
 .exp-date {
   font-size: 12px;
-  color: #888;
+  color: #666;
   font-weight: 600;
 }
 
@@ -2717,7 +2711,7 @@ body {
 
 .course-meta {
   font-size: 11.5px;
-  color: #888;
+  color: #666;
   font-weight: 500;
 }
 
@@ -2873,7 +2867,7 @@ body {
 }
 
 .form-input::placeholder {
-  color: #888;
+  color: #666;
 }
 
 .form-input:focus {
@@ -3025,6 +3019,15 @@ body {
   line-height: 1.4;
 }
 
+.info-link {
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.info-link:hover {
+  color: var(--blue-primary);
+}
+
 /* Contact Responsive */
 @media (max-width: 992px) {
   .contact-content {
@@ -3124,11 +3127,6 @@ body {
     max-width: 560px;
     margin-bottom: 28px;
     text-align: center;
-  }
-
-  .hero-photo {
-    max-width: min(310px, 30vh);
-    max-height: min(310px, 30vh);
   }
 }
 
@@ -3445,7 +3443,7 @@ body {
     border-radius: 20px;
   }
 
-  .sdetail-panel h4 {
+  .sdetail-panel :is(h2, h4) {
     font-size: 17px;
   }
 
@@ -3613,6 +3611,11 @@ body {
    Paso 3: página normal (la clase .intro se quita a los 5.1s)           */
 html.intro {
   overflow: hidden;
+}
+
+/* Evita que #home (escalado al 0.55) recorte los elementos al deslizarse desde los costados */
+html.intro #home {
+  overflow-x: visible;
 }
 
 /* Contenido y navbar: quietos de lejos y luego el zoom */
@@ -3809,6 +3812,8 @@ html.intro .trusted-section.hero-enter {
 
   .glow-1,
   .glow-2,
+  .logo-carousel-track,
+  .hero-enter,
   html.intro .glow-wrapper,
   html.intro .app-container,
   html.intro .navbar,
@@ -3817,6 +3822,15 @@ html.intro .trusted-section.hero-enter {
   html.intro .navbar-cta,
   html.intro .hamburger-btn {
     animation: none;
+  }
+
+  .reveal-up,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
@@ -3906,7 +3920,7 @@ html.intro .trusted-section.hero-enter {
 
 .not-found-text {
   font-family: var(--font-heading);
-  font-size: min(4vw, 32px);
+  font-size: clamp(18px, 4vw, 32px);
   font-weight: 600;
   color: #339dff;
   margin-top: 10px;
@@ -4114,6 +4128,10 @@ img.zoomable {
 :is(a, button, input, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--blue-primary);
   outline-offset: 3px;
+}
+
+:is(.pdetail-image-card img, .pdetail-tutorial-image img, .pdetail-tutorial-image video):focus-visible {
+  outline-offset: -3px;
 }
 
 @media (max-width: 768px) {

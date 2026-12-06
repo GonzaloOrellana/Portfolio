@@ -11,6 +11,7 @@ interface Props {
   ogImage?: string;
   bodyClass?: string;
   noindex?: boolean;
+  showGlow?: boolean;
 }
 
 const {
@@ -21,11 +22,13 @@ const {
   ogImage = '/images/portada.png',
   bodyClass,
   noindex = false,
+  showGlow = true,
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://gonzaorellana.com.ar');
 const canonicalUrl = new URL(Astro.url.pathname, site).href;
 const absoluteOgImage = new URL(ogImage, site).href;
+const isDefaultOgImage = ogImage === '/images/portada.png';
 ---
 
 <!DOCTYPE html>
@@ -52,9 +55,13 @@ const absoluteOgImage = new URL(ogImage, site).href;
         <meta property="og:title" content={ogTitle} />
         <meta property="og:description" content={ogDescription} />
         <meta property="og:image" content={absoluteOgImage} />
-        <meta property="og:image:type" content="image/png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="579" />
+        {isDefaultOgImage && (
+          <>
+            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="579" />
+          </>
+        )}
 
         <!-- Twitter -->
         <meta property="twitter:card" content="summary_large_image" />
@@ -76,7 +83,7 @@ const absoluteOgImage = new URL(ogImage, site).href;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fustat:wght@700&family=Inter:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fustat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -101,6 +108,7 @@ const absoluteOgImage = new URL(ogImage, site).href;
           };
           // Mide la navbar para que empiece como un círculo exacto con "GO" centrado
           document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(clear, 5200);
             var app = document.getElementById('app-container');
             if (app) {
               app.addEventListener('animationend', function (e) {
@@ -114,7 +122,7 @@ const absoluteOgImage = new URL(ogImage, site).href;
             nav.style.setProperty('--nav-h', h + 'px');
             nav.style.setProperty('--nav-brand-shift', h / 2 - (brand.offsetLeft + brand.offsetWidth / 2) + 'px');
           }, { once: true });
-          setTimeout(clear, 5200);
+          setTimeout(clear, 8000);
         } catch (e) {}
       })();
     </script>
@@ -164,14 +172,15 @@ const absoluteOgImage = new URL(ogImage, site).href;
       </defs>
     </svg>
 
-    <!-- Background Glows Wrapper -->
-    <div class="glow-wrapper">
-      <div class="glow-field">
-        <div class="bg-glow glow-1"></div>
-        <div class="bg-glow glow-2"></div>
-        <canvas class="glow-canvas" aria-hidden="true"></canvas>
+    {showGlow && (
+      <div class="glow-wrapper">
+        <div class="glow-field">
+          <div class="bg-glow glow-1"></div>
+          <div class="bg-glow glow-2"></div>
+          <canvas class="glow-canvas" aria-hidden="true"></canvas>
+        </div>
       </div>
-    </div>
+    )}
 
     <Navbar />
 

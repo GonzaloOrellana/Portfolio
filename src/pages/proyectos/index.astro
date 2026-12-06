@@ -15,16 +15,16 @@ import { projects } from '../../data/projects';
       <div class="projects-header">
         <h1 class="projects-title">Mis Proyectos</h1>
         <div class="filter-pills">
-          <button class="filter-pill active" data-filter="all">Todos</button>
-          <button class="filter-pill" data-filter="real">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <button class="filter-pill active" data-filter="all" aria-pressed="true">Todos</button>
+          <button class="filter-pill" data-filter="real" aria-pressed="false">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
             </svg>
             Impacto Real
           </button>
-          <button class="filter-pill" data-filter="academic">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <button class="filter-pill" data-filter="academic" aria-pressed="false">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
               <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg>
@@ -50,16 +50,17 @@ import { projects } from '../../data/projects';
                   decoding="async"
                   loading="lazy"
                   src={project.wipTape}
-                  alt="Proyecto en construcción"
+                  alt=""
+                  aria-hidden="true"
                 />
               )}
               <div class="project-info">
                 <div class="project-text">
-                  <h3 class="project-name">
+                  <h2 class="project-name">
                     <a href={`/proyectos/${project.slug}`} class="project-card-link">
                       {project.name}
                     </a>
-                  </h3>
+                  </h2>
                   <p class="project-desc">{project.desc}</p>
                 </div>
                 <div class="project-buttons">
@@ -69,7 +70,7 @@ import { projects } from '../../data/projects';
                     title="Ver detalles"
                     aria-label={`Ver detalles de ${project.name}`}
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
                       <line x1="12" y1="16" x2="12" y2="12"></line>
                       <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -82,8 +83,9 @@ import { projects } from '../../data/projects';
                       rel="noopener noreferrer"
                       class="project-arrow"
                       title="Visitar proyecto"
+                      aria-label={`Visitar ${project.name}`}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="7" y1="17" x2="17" y2="7"></line>
                         <polyline points="7 7 17 7 17 17"></polyline>
                       </svg>

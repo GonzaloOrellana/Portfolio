@@ -51,7 +51,7 @@ const {
   <section id={id} class="page">
     <div class="pdetail-wrapper">
       <a href="/proyectos" class="back-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
@@ -82,7 +82,7 @@ const {
           {metaLinks.map((link) => (
             <a href={link.href} target="_blank" rel="noopener noreferrer" class="pdetail-meta-link">
               {link.label}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="7" y1="17" x2="17" y2="7"></line>
                 <polyline points="7 7 17 7 17 17"></polyline>
               </svg>
@@ -95,11 +95,11 @@ const {
 
       <!-- CTA Section -->
       <div class="pdetail-cta-section reveal-up">
-        <h3>{ctaTitle}</h3>
+        <h2>{ctaTitle}</h2>
         <p>{ctaDesc}</p>
         <a href="/contacto" class="sdetail-cta">
           Hablemos de tu proyecto
-          <span class="cta-icon">
+          <span class="cta-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>

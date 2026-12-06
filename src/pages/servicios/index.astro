@@ -18,7 +18,7 @@ import { services } from '../../data/services';
       <div class="services-grid">
         {services.map((service) => (
           <a href={`/servicios/${service.slug}`} class:list={['service-card', 'reveal-up', service.delayClass]}>
-            <div class="service-icon">
+            <div class="service-icon" aria-hidden="true">
               {service.icon === 'design' && (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
@@ -39,9 +39,9 @@ import { services } from '../../data/services';
                 </svg>
               )}
             </div>
-            <h3 class="service-name">{service.name}</h3>
+            <h2 class="service-name">{service.name}</h2>
             <p class="service-desc">{service.cardDesc}</p>
-            <div class="service-arrow">
+            <div class="service-arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
