@@ -587,83 +587,129 @@ function initLivingGlow() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  const isHome = Boolean(document.getElementById('home'));
+  const aboutContent = document.body.classList.contains('page-about')
+    ? document.querySelector('.about-content')
+    : null;
+
   // Render grid (4px/px) + coarse viscoelastic tissue mesh (16px/node)
-  const BOX_W = 1000;
+  // On non-home pages the width covers full viewport so the top canopy expands symmetrically edge-to-edge
   const BOX_H = 740;
-  const W = 250;
   const H = 185;
-  const N = W * H;
+  const CELL = 16;
+  const MH = Math.ceil(BOX_H / CELL) + 2; // 49
   const BINS = 1024;
   const ANG_STEP = (Math.PI * 2) / BINS;
   const INV_TAU = BINS / (Math.PI * 2);
-  canvas.width = W;
-  canvas.height = H;
+  const R1_BASE = 375;
+  const R2_BASE = 310;
 
-  const CELL = 16;
-  const MW = Math.ceil(BOX_W / CELL) + 2; // 65
-  const MH = Math.ceil(BOX_H / CELL) + 2; // 49
-  const MN = MW * MH;
-
-  const ux = new Float32Array(MN);
-  const uy = new Float32Array(MN);
-  const vx = new Float32Array(MN);
-  const vy = new Float32Array(MN);
-  const ax = new Float32Array(MN);
-  const ay = new Float32Array(MN);
-  const nodeDiv = new Float32Array(MN);
-
-  const dist1 = new Float32Array(N);
-  const dist2 = new Float32Array(N);
-  const ang1 = new Uint16Array(N);
-  const ang2 = new Uint16Array(N);
-  const baseR = new Float32Array(N);
-  const baseG = new Float32Array(N);
-  const invR1 = new Float32Array(BINS);
-  const invR2 = new Float32Array(BINS);
-
-  const imgData = ctx.createImageData(W, H);
-  const buf32 = new Uint32Array(imgData.data.buffer);
   const isLE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
   const pack = isLE
     ? (r, g, b, a) => (a << 24) | (b << 16) | (g << 8) | r
     : (r, g, b, a) => (r << 24) | (g << 16) | (b << 8) | a;
 
-  const R1_BASE = 375;
-  const R2_BASE = 310;
+  const invR1 = new Float32Array(BINS);
+  const invR2 = new Float32Array(BINS);
+  const wob1 = new Float32Array(BINS);
+  const wob2 = new Float32Array(BINS);
+
+  let BOX_W = 0;
+  let W = 0;
+  let N = 0;
+  let MW = 0;
+  let MN = 0;
   let activeW = 0;
   let activeH = 0;
+  let ux, uy, vx, vy, ax, ay, nodeDiv;
+  let dist1, dist2, ang1, ang2, baseR, baseG;
+  let imgData, buf32;
 
-  for (let y = 0; y < H; y++) {
-    const py = ((y + 0.5) * BOX_H) / H;
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      const px = ((x + 0.5) * BOX_W) / W;
+  function allocateGrid(nextBoxW) {
+    const prevMW = MW;
+    const prevUx = ux;
+    const prevUy = uy;
+    const prevVx = vx;
+    const prevVy = vy;
 
-      const dx1 = px - 240;
-      const dy1 = py - 185;
-      const d1 = Math.hypot(dx1, dy1);
-      const dx2 = px - 520;
-      const dy2 = py - 195;
-      const d2 = Math.hypot(dx2, dy2);
+    BOX_W = nextBoxW;
+    W = BOX_W / 4;
+    N = W * H;
+    MW = Math.ceil(BOX_W / CELL) + 2;
+    MN = MW * MH;
 
-      dist1[i] = d1;
-      dist2[i] = d2;
-      ang1[i] = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
-      ang2[i] = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+    canvas.width = W;
+    canvas.height = H;
+    canvas.style.width = `${BOX_W}px`;
+    canvas.style.height = `${BOX_H}px`;
 
-      const w1 = Math.max(0, 1 - d1 / 500);
-      const w2 = Math.max(0, 1 - d2 / 430) * 0.65;
-      const t2 = w2 / (w1 + w2 + 1e-5);
-      baseR[i] = 96 + (49 - 96) * t2;
-      baseG[i] = 177 + (154 - 177) * t2;
+    ux = new Float32Array(MN);
+    uy = new Float32Array(MN);
+    vx = new Float32Array(MN);
+    vy = new Float32Array(MN);
+    ax = new Float32Array(MN);
+    ay = new Float32Array(MN);
+    nodeDiv = new Float32Array(MN);
 
-      // Extra margin (+18 cells = 72px) so outward protoplasm stretches render without clipping
-      if (d1 < R1_BASE * 1.32 + 72 || d2 < R2_BASE * 1.32 + 72) {
-        if (x + 1 > activeW) activeW = Math.min(W - 1, x + 1);
-        if (y + 1 > activeH) activeH = Math.min(H - 1, y + 1);
+    if (prevUx && prevMW > 0) {
+      const copyCols = Math.min(prevMW, MW);
+      for (let j = 0; j < MH; j++) {
+        const srcOff = j * prevMW;
+        const dstOff = j * MW;
+        ux.set(prevUx.subarray(srcOff, srcOff + copyCols), dstOff);
+        uy.set(prevUy.subarray(srcOff, srcOff + copyCols), dstOff);
+        vx.set(prevVx.subarray(srcOff, srcOff + copyCols), dstOff);
+        vy.set(prevVy.subarray(srcOff, srcOff + copyCols), dstOff);
+      }
+    }
+
+    dist1 = new Float32Array(N);
+    dist2 = new Float32Array(N);
+    ang1 = new Uint16Array(N);
+    ang2 = new Uint16Array(N);
+    baseR = new Float32Array(N);
+    baseG = new Float32Array(N);
+
+    imgData = ctx.createImageData(W, H);
+    buf32 = new Uint32Array(imgData.data.buffer);
+
+    activeW = 0;
+    activeH = 0;
+    for (let y = 0; y < H; y++) {
+      const py = ((y + 0.5) * BOX_H) / H;
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const px = ((x + 0.5) * BOX_W) / W;
+
+        const dx1 = px - 240;
+        const dy1 = py - 185;
+        const d1 = Math.hypot(dx1, dy1);
+        const dx2 = px - 520;
+        const dy2 = py - 195;
+        const d2 = Math.hypot(dx2, dy2);
+
+        dist1[i] = d1;
+        dist2[i] = d2;
+        ang1[i] = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
+        ang2[i] = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+
+        const w1 = Math.max(0, 1 - d1 / 500);
+        const w2 = Math.max(0, 1 - d2 / 430) * 0.65;
+        const t2 = w2 / (w1 + w2 + 1e-5);
+        baseR[i] = 96 + (49 - 96) * t2;
+        baseG[i] = 177 + (154 - 177) * t2;
+
+        // Extra margin (+18 cells = 72px) so outward protoplasm stretches render without clipping
+        if (d1 < R1_BASE * 1.32 + 72 || d2 < R2_BASE * 1.32 + 72) {
+          if (x + 1 > activeW) activeW = Math.min(W - 1, x + 1);
+          if (y + 1 > activeH) activeH = Math.min(H - 1, y + 1);
+        }
       }
     }
   }
+
+  const initialBoxW = isHome ? 1000 : Math.max(1000, Math.ceil(window.innerWidth / 16) * 16);
+  allocateGrid(initialBoxW);
 
   // Viscoelastic protoplasm constants (soft squish + gentle elastic rebound)
   const C2 = 13 * 13;
@@ -680,27 +726,31 @@ function initLivingGlow() {
   let lastTime = 0;
   let acc = 0;
 
-  function updateMembrane(t) {
+  function updateMembrane(t, wobbleScale = 1) {
     for (let k = 0; k < BINS; k++) {
       const th = k * ANG_STEP;
-      const r1 =
-        R1_BASE *
-        (1 +
-          0.045 * Math.sin(th + t * 0.42) +
-          0.105 * Math.sin(2 * th + t * 0.68) +
-          0.078 * Math.sin(3 * th - t * 0.53 + 1.1) +
-          0.052 * Math.sin(4 * th + t * 0.84 + 2.4) +
-          0.03 * Math.sin(5 * th - t * 0.46 + 0.7));
-      const r2 =
-        R2_BASE *
-        (1 +
-          0.05 * Math.cos(th - t * 0.36) +
-          0.11 * Math.sin(2 * th - t * 0.61 + 0.8) +
-          0.082 * Math.sin(3 * th + t * 0.57 + 2.1) +
-          0.055 * Math.sin(4 * th - t * 0.76 + 0.4) +
-          0.032 * Math.sin(5 * th + t * 0.49 + 1.7));
-      invR1[k] = 1 / r1;
-      invR2[k] = 1 / r2;
+      const wA =
+        1 +
+        wobbleScale *
+          (0.045 * Math.sin(th + t * 0.42) +
+            0.105 * Math.sin(2 * th + t * 0.68) +
+            0.078 * Math.sin(3 * th - t * 0.53 + 1.1) +
+            0.052 * Math.sin(4 * th + t * 0.84 + 2.4) +
+            0.03 * Math.sin(5 * th - t * 0.46 + 0.7));
+      const wB =
+        1 +
+        wobbleScale *
+          (0.05 * Math.cos(th - t * 0.36) +
+            0.11 * Math.sin(2 * th - t * 0.61 + 0.8) +
+            0.082 * Math.sin(3 * th + t * 0.57 + 2.1) +
+            0.055 * Math.sin(4 * th - t * 0.76 + 0.4) +
+            0.032 * Math.sin(5 * th + t * 0.49 + 1.7));
+      const iw1 = 1 / wA;
+      const iw2 = 1 / wB;
+      wob1[k] = iw1;
+      wob2[k] = iw2;
+      invR1[k] = iw1 / R1_BASE;
+      invR2[k] = iw2 / R2_BASE;
     }
   }
 
@@ -770,29 +820,286 @@ function initLivingGlow() {
     }
   }
 
+  const smooth01 = (t) => {
+    const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
+    return c * c * (3 - 2 * c);
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  let viewportW = window.innerWidth;
+  let viewportH = window.innerHeight;
+  let renderW = activeW;
+  let renderH = activeH;
+  let curP = 0;
+  let targetP = 0;
+  let wasMorphing = false;
+  let hitMinX = 0;
+  let hitMaxX = (activeW + 1) * (BOX_W / W) + 90;
+  let hitMinY = 0;
+  let hitMaxY = (activeH + 1) * (BOX_H / H) + 90;
+
+  function getMorphState(p) {
+    const vw = viewportW;
+
+    // Transición líquida directa: el frente derecho avanza apenas por delante del izquierdo
+    // mientras todo el conjunto sube suavemente y se despliega en el arco superior simétrico.
+    const t1 = smooth01(p);
+    const t2 = smooth01(p / 0.9);
+
+    const finalCx1 = 0.35 * vw;
+    const finalCx2 = 0.65 * vw;
+    const finalRx = Math.max(290, 0.46 * vw);
+    const finalCy = -32;
+    const finalRy = 208;
+
+    return {
+      cx1: lerp(240, finalCx1, t1),
+      cy1: lerp(185, finalCy, t1),
+      rx1: lerp(375, finalRx, t1),
+      ry1: lerp(375, finalRy, t1),
+      cx2: lerp(520, finalCx2, t2),
+      cy2: lerp(195, finalCy, t2),
+      rx2: lerp(310, finalRx, t2),
+      ry2: lerp(310, finalRy, t2),
+      w2Weight: lerp(0.66, 1.0, t2),
+      wingSym: t1,
+      wobbleScale: lerp(1, 0.62, t1),
+    };
+  }
+
+  function updateHitBounds() {
+    if (curP <= 0.0005) {
+      hitMinX = 0;
+      hitMaxX = (activeW + 1) * (BOX_W / W) + 90;
+      hitMinY = 0;
+      hitMaxY = (activeH + 1) * (BOX_H / H) + 90;
+      return;
+    }
+    const m = getMorphState(curP);
+    hitMinX = Math.max(0, Math.min(m.cx1 - m.rx1 * 1.32, m.cx2 - m.rx2 * 1.32) - 85);
+    hitMaxX = Math.min(viewportW, Math.max(m.cx1 + m.rx1 * 1.32, m.cx2 + m.rx2 * 1.32) + 85);
+    hitMinY = Math.max(0, Math.min(m.cy1 - m.ry1 * 1.32, m.cy2 - m.ry2 * 1.32) - 85);
+    hitMaxY = Math.min(viewportH, Math.max(m.cy1 + m.ry1 * 1.32, m.cy2 + m.ry2 * 1.32) + 85);
+  }
+
+  function updateViewportMetrics() {
+    viewportW = window.innerWidth;
+    viewportH = window.innerHeight;
+    if (!isHome && viewportW > BOX_W) {
+      allocateGrid(Math.ceil(viewportW / 16) * 16);
+    }
+    const nextW = Math.min(activeW, Math.ceil((viewportW * W) / BOX_W) + 2);
+    const nextH = Math.min(activeH, Math.ceil((viewportH * H) / BOX_H) + 2);
+    if (nextW !== renderW || nextH !== renderH) {
+      renderW = nextW;
+      renderH = nextH;
+      buf32.fill(0);
+    }
+    updateHitBounds();
+  }
+
+  function readScrollMetrics() {
+    if (isHome) return { top: 0, max: 0 };
+    if (aboutContent && aboutContent.scrollHeight > aboutContent.clientHeight + 2) {
+      return {
+        top: aboutContent.scrollTop,
+        max: aboutContent.scrollHeight - aboutContent.clientHeight,
+      };
+    }
+    const doc = document.scrollingElement || document.documentElement;
+    return {
+      top: window.scrollY || doc.scrollTop || 0,
+      max: Math.max(0, doc.scrollHeight - window.innerHeight),
+    };
+  }
+
+  function updateScrollTarget() {
+    if (isHome) {
+      targetP = 0;
+      return;
+    }
+    const { top, max } = readScrollMetrics();
+    if (max <= 0 || top <= 0) {
+      targetP = 0;
+      return;
+    }
+    const baseSpan = Math.max(340, Math.min(480, viewportH * 0.5));
+    const span = max > 160 ? Math.min(max, baseSpan) : baseSpan;
+    targetP = Math.min(1, top / span);
+  }
+
+  updateViewportMetrics();
+  updateScrollTarget();
+  curP = targetP;
+  updateHitBounds();
+
+  window.addEventListener(
+    'resize',
+    () => {
+      updateViewportMetrics();
+      updateScrollTarget();
+    },
+    { passive: true }
+  );
+
+  if (!isHome) {
+    window.addEventListener('scroll', updateScrollTarget, { passive: true });
+    if (aboutContent) {
+      aboutContent.addEventListener('scroll', updateScrollTarget, { passive: true });
+    }
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(updateScrollTarget);
+      ro.observe(aboutContent || document.documentElement);
+    }
+  }
+
   function render(t) {
-    updateMembrane(t);
-    if (meshActive) computeDivergence();
+    const morphing = curP > 0.0005;
+    if (!morphing && wasMorphing) {
+      buf32.fill(0);
+    }
+    wasMorphing = morphing;
 
     const scaleX = BOX_W / W;
     const scaleY = BOX_H / H;
     const invCell = 1 / CELL;
 
-    for (let y = 0; y <= activeH; y++) {
+    if (!morphing) {
+      updateMembrane(t, 1);
+      if (meshActive) computeDivergence();
+
+      for (let y = 0; y <= renderH; y++) {
+        const py = (y + 0.5) * scaleY;
+        const gy = py * invCell;
+        const mj = gy | 0;
+        const ty = gy - mj;
+        const row0 = mj * MW;
+        const row1 = row0 + MW;
+        let i = y * W;
+
+        for (let x = 0; x <= renderW; x++, i++) {
+          let u1, u2;
+          let div = 0;
+
+          if (meshActive) {
+            const px = (x + 0.5) * scaleX;
+            const gx = px * invCell;
+            const mi = gx | 0;
+            const tx = gx - mi;
+            const k00 = row0 + mi;
+            const k10 = k00 + 1;
+            const k01 = row1 + mi;
+            const k11 = k01 + 1;
+            const w00 = (1 - tx) * (1 - ty);
+            const w10 = tx * (1 - ty);
+            const w01 = (1 - tx) * ty;
+            const w11 = tx * ty;
+
+            const dx = ux[k00] * w00 + ux[k10] * w10 + ux[k01] * w01 + ux[k11] * w11;
+            const dy = uy[k00] * w00 + uy[k10] * w10 + uy[k01] * w01 + uy[k11] * w11;
+            div = nodeDiv[k00] * w00 + nodeDiv[k10] * w10 + nodeDiv[k01] * w01 + nodeDiv[k11] * w11;
+
+            if (Math.abs(dx) + Math.abs(dy) > 0.08) {
+              const qx = px - dx;
+              const qy = py - dy;
+              const dx1 = qx - 240;
+              const dy1 = qy - 185;
+              const dx2 = qx - 520;
+              const dy2 = qy - 195;
+              const a1 = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
+              const a2 = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+              u1 = Math.hypot(dx1, dy1) * invR1[a1];
+              u2 = Math.hypot(dx2, dy2) * invR2[a2];
+            } else {
+              u1 = dist1[i] * invR1[ang1[i]];
+              u2 = dist2[i] * invR2[ang2[i]];
+            }
+          } else {
+            u1 = dist1[i] * invR1[ang1[i]];
+            u2 = dist2[i] * invR2[ang2[i]];
+          }
+
+          const f1 = u1 < 1 ? (1 - u1 * u1) * (1 - u1 * u1) : 0;
+          const f2 = u2 < 1 ? (1 - u2 * u2) * (1 - u2 * u2) : 0;
+          const field = f1 + 0.66 * f2;
+
+          if (field <= 0.008) {
+            buf32[i] = 0;
+            continue;
+          }
+
+          // Wide feathered cell border (~155px) that melts softly into the white background
+          const s = field >= 0.45 ? 1 : (field - 0.008) / 0.442;
+          const sm = s * s * (3 - 2 * s);
+          const m = sm * (0.62 + 0.38 * s);
+          const core = field > 0.45 ? Math.min(1, (field - 0.45) * 1.3) : 0;
+          let a = m * (0.31 + 0.09 * core);
+          let r = baseR[i];
+          let g = baseG[i];
+
+          // Tactile squish shading: thinner translucent spot under finger, soft cushion rim around it
+          if (meshActive && Math.abs(div) > 0.005) {
+            if (div > 0) {
+              const thin = Math.min(0.42, div * 0.55) * m;
+              a *= 1 - thin;
+              r += (215 - r) * thin * 0.6;
+              g += (238 - g) * thin * 0.6;
+            } else {
+              const bulge = Math.min(0.32, -div * 0.5) * m;
+              a = Math.min(0.5, a + bulge * 0.14);
+              r += (44 - r) * bulge * 0.45;
+              g += (148 - g) * bulge * 0.45;
+            }
+          }
+
+          buf32[i] = pack(
+            r < 0 ? 0 : r > 255 ? 255 : r | 0,
+            g < 0 ? 0 : g > 255 ? 255 : g | 0,
+            255,
+            a <= 0 ? 0 : a >= 1 ? 255 : (a * 255 + 0.5) | 0
+          );
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return;
+    }
+
+    const ms = getMorphState(curP);
+    updateMembrane(t + curP * 0.9, ms.wobbleScale);
+    if (meshActive) computeDivergence();
+    buf32.fill(0);
+
+    const invRx1 = 1 / ms.rx1;
+    const invRy1 = 1 / ms.ry1;
+    const invRx2 = 1 / ms.rx2;
+    const invRy2 = 1 / ms.ry2;
+
+    const minPx = Math.min(ms.cx1 - ms.rx1 * 1.32, ms.cx2 - ms.rx2 * 1.32) - (meshActive ? 85 : 4);
+    const maxPx = Math.max(ms.cx1 + ms.rx1 * 1.32, ms.cx2 + ms.rx2 * 1.32) + (meshActive ? 85 : 4);
+    const minPy = Math.min(ms.cy1 - ms.ry1 * 1.32, ms.cy2 - ms.ry2 * 1.32) - (meshActive ? 85 : 4);
+    const maxPy = Math.max(ms.cy1 + ms.ry1 * 1.32, ms.cy2 + ms.ry2 * 1.32) + (meshActive ? 85 : 4);
+
+    const bx0 = Math.max(0, Math.floor(minPx / scaleX));
+    const bx1 = Math.min(W - 1, Math.ceil(Math.min(viewportW, maxPx) / scaleX));
+    const by0 = Math.max(0, Math.floor(minPy / scaleY));
+    const by1 = Math.min(H - 1, Math.ceil(Math.min(viewportH, maxPy) / scaleY));
+
+    for (let y = by0; y <= by1; y++) {
       const py = (y + 0.5) * scaleY;
       const gy = py * invCell;
       const mj = gy | 0;
       const ty = gy - mj;
       const row0 = mj * MW;
       const row1 = row0 + MW;
-      let i = y * W;
+      let i = y * W + bx0;
 
-      for (let x = 0; x <= activeW; x++, i++) {
-        let u1, u2;
+      for (let x = bx0; x <= bx1; x++, i++) {
+        const px = (x + 0.5) * scaleX;
+        let qx = px;
+        let qy = py;
         let div = 0;
 
         if (meshActive) {
-          const px = (x + 0.5) * scaleX;
           const gx = px * invCell;
           const mi = gx | 0;
           const tx = gx - mi;
@@ -808,46 +1115,43 @@ function initLivingGlow() {
           const dx = ux[k00] * w00 + ux[k10] * w10 + ux[k01] * w01 + ux[k11] * w11;
           const dy = uy[k00] * w00 + uy[k10] * w10 + uy[k01] * w01 + uy[k11] * w11;
           div = nodeDiv[k00] * w00 + nodeDiv[k10] * w10 + nodeDiv[k01] * w01 + nodeDiv[k11] * w11;
-
           if (Math.abs(dx) + Math.abs(dy) > 0.08) {
-            const qx = px - dx;
-            const qy = py - dy;
-            const dx1 = qx - 240;
-            const dy1 = qy - 185;
-            const dx2 = qx - 520;
-            const dy2 = qy - 195;
-            const a1 = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
-            const a2 = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
-            u1 = Math.hypot(dx1, dy1) * invR1[a1];
-            u2 = Math.hypot(dx2, dy2) * invR2[a2];
-          } else {
-            u1 = dist1[i] * invR1[ang1[i]];
-            u2 = dist2[i] * invR2[ang2[i]];
+            qx -= dx;
+            qy -= dy;
           }
-        } else {
-          u1 = dist1[i] * invR1[ang1[i]];
-          u2 = dist2[i] * invR2[ang2[i]];
         }
+
+        const nx1 = (qx - ms.cx1) * invRx1;
+        const ny1 = (qy - ms.cy1) * invRy1;
+        const nx2 = (qx - ms.cx2) * invRx2;
+        const ny2 = (qy - ms.cy2) * invRy2;
+
+        const a1 = ((Math.atan2(ny1, nx1) + Math.PI) * INV_TAU) & 1023;
+        const a2 = ((Math.atan2(ny2, nx2) + Math.PI) * INV_TAU) & 1023;
+        const u1 = Math.hypot(nx1, ny1) * wob1[a1];
+        const u2 = Math.hypot(nx2, ny2) * wob2[a2];
 
         const f1 = u1 < 1 ? (1 - u1 * u1) * (1 - u1 * u1) : 0;
         const f2 = u2 < 1 ? (1 - u2 * u2) * (1 - u2 * u2) : 0;
-        const field = f1 + 0.66 * f2;
+        const field = f1 + ms.w2Weight * f2;
 
-        if (field <= 0.008) {
-          buf32[i] = 0;
-          continue;
-        }
+        if (field <= 0.008) continue;
 
-        // Wide feathered cell border (~155px) that melts softly into the white background
         const s = field >= 0.45 ? 1 : (field - 0.008) / 0.442;
         const sm = s * s * (3 - 2 * s);
         const m = sm * (0.62 + 0.38 * s);
         const core = field > 0.45 ? Math.min(1, (field - 0.45) * 1.3) : 0;
         let a = m * (0.31 + 0.09 * core);
-        let r = baseR[i];
-        let g = baseG[i];
 
-        // Tactile squish shading: thinner translucent spot under finger, soft cushion rim around it
+        const w1 = u1 < 1.33 ? 1 - u1 * 0.75 : 0;
+        const w2 = (u2 < 1.38 ? 1 - u2 * 0.72 : 0) * 0.65;
+        const rawT2 = w2 / (w1 + w2 + 1e-5);
+        const symDist = Math.hypot((qx - 0.5 * viewportW) / Math.max(260, 0.45 * viewportW), qy / 170);
+        const symT2 = 0.45 * Math.max(0, 1 - symDist);
+        const t2 = lerp(rawT2, symT2, ms.wingSym);
+        let r = 96 + (49 - 96) * t2;
+        let g = 177 + (154 - 177) * t2;
+
         if (meshActive && Math.abs(div) > 0.005) {
           if (div > 0) {
             const thin = Math.min(0.42, div * 0.55) * m;
@@ -873,9 +1177,29 @@ function initLivingGlow() {
     ctx.putImageData(imgData, 0, 0);
   }
 
+  let glowRaf = 0;
+  function canRunGlow() {
+    return !document.hidden && !document.documentElement.classList.contains('intro');
+  }
+
+  let prevPx = null;
+  let prevPy = null;
+
   function loop(now) {
+    glowRaf = 0;
+    if (!canRunGlow()) return;
+
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
     lastTime = now;
+
+    if (!isHome && curP !== targetP) {
+      if (Math.abs(targetP - curP) > 0.0008) {
+        curP += (targetP - curP) * (1 - Math.exp(-8.2 * dt));
+      } else {
+        curP = targetP;
+      }
+      updateHitBounds();
+    }
 
     if (meshActive) {
       acc += dt;
@@ -898,12 +1222,38 @@ function initLivingGlow() {
     }
 
     render(now * 0.001);
-    requestAnimationFrame(loop);
+    glowRaf = requestAnimationFrame(loop);
+  }
+
+  function syncGlowLoop() {
+    if (canRunGlow()) {
+      if (!glowRaf) {
+        lastTime = 0;
+        glowRaf = requestAnimationFrame(loop);
+      }
+    } else if (glowRaf) {
+      cancelAnimationFrame(glowRaf);
+      glowRaf = 0;
+    }
   }
 
   render(0);
   wrapper.classList.add('is-water');
-  requestAnimationFrame(loop);
+  syncGlowLoop();
+
+  document.addEventListener('visibilitychange', syncGlowLoop);
+  if (document.documentElement.classList.contains('intro')) {
+    const introObserver = new MutationObserver(() => {
+      if (!document.documentElement.classList.contains('intro')) {
+        introObserver.disconnect();
+        syncGlowLoop();
+      }
+    });
+    introObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  }
 
   // Drag cytoplasm & membrane viscoelastically along finger motion
   function dragCell(px, py, dfx, dfy) {
@@ -953,11 +1303,6 @@ function initLivingGlow() {
     meshActive = true;
   }
 
-  let prevPx = null;
-  let prevPy = null;
-  const maxReachX = (activeW + 1) * (BOX_W / W) + 90;
-  const maxReachY = (activeH + 1) * (BOX_H / H) + 90;
-
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -966,7 +1311,7 @@ function initLivingGlow() {
       const px = e.clientX;
       const py = e.clientY;
 
-      if (px < 0 || px > maxReachX || py < 0 || py > maxReachY) {
+      if (px < hitMinX || px > hitMaxX || py < hitMinY || py > hitMaxY) {
         fingerX = null;
         fingerY = null;
         prevPx = null;
@@ -1006,7 +1351,7 @@ function initLivingGlow() {
       if (document.documentElement.classList.contains('intro')) return;
       const px = e.clientX;
       const py = e.clientY;
-      if (px < 0 || px > maxReachX || py < 0 || py > maxReachY) return;
+      if (px < hitMinX || px > hitMaxX || py < hitMinY || py > hitMaxY) return;
       pokeCell(px, py);
     },
     { passive: true }
