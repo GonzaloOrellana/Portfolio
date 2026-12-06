@@ -1,5 +1,4 @@
 ---
-import { ClientRouter, fade } from 'astro:transitions';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Lightbox from '../components/Lightbox.astro';
@@ -27,7 +26,6 @@ const {
 const site = Astro.site ?? new URL('https://gonzaorellana.com.ar');
 const canonicalUrl = new URL(Astro.url.pathname, site).href;
 const absoluteOgImage = new URL(ogImage, site).href;
-const pageFade = fade({ duration: '0.35s' });
 ---
 
 <!DOCTYPE html>
@@ -65,8 +63,9 @@ const pageFade = fade({ duration: '0.35s' });
         <meta property="twitter:description" content={ogDescription} />
         <meta property="twitter:image" content={absoluteOgImage} />
 
-        <!-- Canonical URL -->
+        <!-- Canonical URL & Sitemap -->
         <link rel="canonical" href={canonicalUrl} />
+        <link rel="sitemap" href="/sitemap.xml" />
       </>
     )}
 
@@ -102,6 +101,12 @@ const pageFade = fade({ duration: '0.35s' });
           };
           // Mide la navbar para que empiece como un círculo exacto con "GO" centrado
           document.addEventListener('DOMContentLoaded', function () {
+            var app = document.getElementById('app-container');
+            if (app) {
+              app.addEventListener('animationend', function (e) {
+                if (e.animationName === 'introZoom') clear();
+              });
+            }
             var nav = document.querySelector('.navbar');
             var brand = nav && nav.querySelector('.navbar-brand');
             if (!nav || !brand) return;
@@ -109,13 +114,11 @@ const pageFade = fade({ duration: '0.35s' });
             nav.style.setProperty('--nav-h', h + 'px');
             nav.style.setProperty('--nav-brand-shift', h / 2 - (brand.offsetLeft + brand.offsetWidth / 2) + 'px');
           }, { once: true });
-          setTimeout(clear, 5100);
-          document.addEventListener('astro:before-swap', clear, { once: true });
+          setTimeout(clear, 5200);
         } catch (e) {}
       })();
     </script>
 
-    <ClientRouter />
     <slot name="head" />
   </head>
 
@@ -124,7 +127,6 @@ const pageFade = fade({ duration: '0.35s' });
     <svg
       aria-hidden="true"
       style="position: absolute; width: 0; height: 0; overflow: hidden;"
-      transition:persist="svg-symbols"
     >
       <defs>
         <symbol id="icon-instagram" viewBox="0 0 24 24">
@@ -163,14 +165,17 @@ const pageFade = fade({ duration: '0.35s' });
     </svg>
 
     <!-- Background Glows Wrapper -->
-    <div class="glow-wrapper" transition:persist="bg-glows">
-      <div class="bg-glow glow-1"></div>
-      <div class="bg-glow glow-2"></div>
+    <div class="glow-wrapper">
+      <div class="glow-field">
+        <div class="bg-glow glow-1"></div>
+        <div class="bg-glow glow-2"></div>
+        <canvas class="glow-canvas" aria-hidden="true"></canvas>
+      </div>
     </div>
 
     <Navbar />
 
-    <main id="app-container" class="app-container" transition:animate={pageFade}>
+    <main id="app-container" class="app-container">
       <slot />
     </main>
 

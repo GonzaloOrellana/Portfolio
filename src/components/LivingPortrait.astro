@@ -1862,20 +1862,8 @@ const initialImg =
     };
   }
 
-  // ───────────────────────── Ciclo de vida Astro ─────────────────────────
-  const instances = new Map<HTMLElement, () => void>();
-
-  function boot() {
-    document.querySelectorAll<HTMLElement>('[data-living-portrait]').forEach((el) => {
-      if (!instances.has(el)) instances.set(el, createPortrait(el));
-    });
-  }
-  function teardown() {
-    instances.forEach((destroy) => destroy());
-    instances.clear();
-  }
-
-  document.addEventListener('astro:page-load', boot);
-  document.addEventListener('astro:before-swap', teardown);
-  boot();
+  // ───────────────────────── Inicialización ─────────────────────────
+  document.querySelectorAll<HTMLElement>('[data-living-portrait]').forEach((el) => {
+    createPortrait(el);
+  });
 </script>

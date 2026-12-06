@@ -6,52 +6,6 @@ import { techStack } from '../data/techStack';
 ---
 
 <BaseLayout>
-  <script is:inline slot="head">
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var serviceParam = params.get('servicio');
-      var serviceRoutes = {
-        'diseno-ui-ux': '/servicios/diseno-ui-ux',
-        'desarrollo-web': '/servicios/desarrollo-web',
-        'edicion-de-video': '/servicios/edicion-de-video',
-      };
-      if (serviceParam && serviceRoutes[serviceParam]) {
-        window.location.replace(serviceRoutes[serviceParam]);
-        return;
-      }
-
-      var hash = window.location.hash.replace(/^#/, '');
-      if (!hash) return;
-      if (hash === 'home') {
-        window.history.replaceState(null, '', '/');
-        return;
-      }
-
-      var hashRoutes = {
-        'sobre-mi': '/sobre-mi',
-        servicios: '/servicios',
-        'servicio-diseno': '/servicios/diseno-ui-ux',
-        'servicio-web': '/servicios/desarrollo-web',
-        'servicio-video': '/servicios/edicion-de-video',
-        proyectos: '/proyectos',
-        'detalle-axia': '/proyectos/axia',
-        'detalle-pablo': '/proyectos/pablo',
-        'detalle-ucm-tracker': '/proyectos/ucm-tracker',
-        'detalle-focus': '/proyectos/focus',
-        'detalle-churn': '/proyectos/churn',
-        'detalle-aisha': '/proyectos/aisha',
-        'detalle-zalostore': '/proyectos/zalostore',
-        'detalle-generador': '/proyectos/generador',
-        'detalle-inventario': '/proyectos/inventario',
-        contacto: '/contacto',
-      };
-
-      if (hashRoutes[hash]) {
-        window.location.replace(hashRoutes[hash]);
-      }
-    })();
-  </script>
-
   <section id="home" class="page">
     <div class="hero-wrapper">
       <div class="hero-container">

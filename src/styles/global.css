@@ -55,24 +55,30 @@ body {
   scroll-margin-top: calc(96px + env(safe-area-inset-top));
 }
 
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+/* Native MPA Cross-Document View Transitions (no JS router) */
+@view-transition {
+  navigation: auto;
 }
 
-@keyframes pageFadeOut {
-  from {
-    opacity: 1;
-  }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease;
+}
 
-  to {
-    opacity: 0;
-  }
+::view-transition-old(navbar),
+::view-transition-new(navbar) {
+  animation-duration: 0.2s;
+}
+
+::view-transition-old(bg-glows) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(bg-glows) {
+  animation: none;
+  opacity: 1;
 }
 
 /* Utilities for structural z-index logic */
@@ -91,10 +97,21 @@ body {
   overflow: hidden;
   z-index: 0;
   pointer-events: none;
+  view-transition-name: bg-glows;
+  opacity: 1;
+  transition: opacity 4.2s 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   /* Allows clicks to fall through safely */
 }
 
-/* Specific glows - Optimized for mobile GPU */
+.glow-field {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0% 0%;
+  transform: scale(1);
+  transition: transform 4.8s 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Static fallback glows (replaced seamlessly by .glow-canvas water simulation) */
 .bg-glow {
   position: absolute;
   border-radius: 50%;
@@ -102,6 +119,7 @@ body {
   -webkit-filter: blur(60px);
   transform: translate3d(0, 0, 0);
   pointer-events: none;
+  transition: opacity 0.35s ease;
 }
 
 .glow-1 {
@@ -120,6 +138,27 @@ body {
   top: -100px;
   left: 250px;
   opacity: 0.22;
+}
+
+.glow-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1000px;
+  height: 740px;
+  opacity: 0;
+  filter: blur(2.5px);
+  -webkit-filter: blur(2.5px);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.glow-wrapper.is-water .glow-canvas {
+  opacity: 1;
+}
+
+.glow-wrapper.is-water .bg-glow {
+  opacity: 0;
 }
 
 /* Responsive Visibility Utils */
@@ -257,6 +296,7 @@ body {
   box-shadow: inset 0px 4px 4px 0px rgba(255, 255, 255, 0.25),
     0 20px 40px -10px rgba(0, 0, 0, 0.05);
   z-index: 50;
+  view-transition-name: navbar;
 }
 
 .navbar-brand {
@@ -265,6 +305,7 @@ body {
   font-size: 22px;
   color: var(--blue-primary);
   margin-right: 16px;
+  text-decoration: none;
 }
 
 .navbar-links {
@@ -881,6 +922,7 @@ body {
 
 /* Glass Project Card */
 .project-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 22px;
@@ -896,6 +938,18 @@ body {
     0 8px 24px rgba(0, 0, 0, 0.04);
   transition: box-shadow 0.4s ease, opacity 0.3s ease, transform 0.3s ease, background 0.4s ease;
   padding: 12px;
+}
+
+.project-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 .project-card:hover {
@@ -921,10 +975,6 @@ body {
 }
 
 /* Proyecto en construcción: cinta encima de toda la tarjeta */
-.project-card--wip {
-  position: relative;
-}
-
 .project-card--wip>img.project-wip-tape {
   position: absolute;
   inset: 0;
@@ -973,6 +1023,8 @@ body {
 }
 
 .project-arrow {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1009,6 +1061,8 @@ body {
 }
 
 .project-detail-btn {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3643,9 +3697,16 @@ html.intro .hamburger-btn { animation-delay: 1.3s; }
   }
 }
 
-/* Fondo: solo fundido (escalarlo dejaría un borde recto por su overflow: hidden) */
+/* El resplandor permanece oculto durante la intro y el zoom inicial;
+   al quitarse html.intro se expande y aparece lentamente como líquido */
 html.intro .glow-wrapper {
-  animation: introOpacity 1.6s 0.1s ease-out backwards;
+  opacity: 0;
+  transition: none;
+}
+
+html.intro .glow-field {
+  transform: scale(0.72);
+  transition: none;
 }
 
 /* Texto emerge desde la izquierda y la foto desde la derecha */
@@ -3734,17 +3795,20 @@ html.intro .trusted-section.hero-enter {
   }
 }
 
-@keyframes introOpacity {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .glow-wrapper,
+  .glow-field {
+    transition: none;
+  }
+
+  .glow-1,
+  .glow-2,
   html.intro .glow-wrapper,
   html.intro .app-container,
   html.intro .navbar,
@@ -4036,9 +4100,15 @@ img.zoomable {
 
 /* Keyboard focus visibility without altering mouse aesthetics */
 .project-card,
+.project-card-link:focus-visible,
 .project-detail-btn,
 .short-wrapper {
   outline: none;
+}
+
+.project-card:has(.project-card-link:focus-visible) {
+  outline: 2px solid var(--blue-primary);
+  outline-offset: 3px;
 }
 
 :is(a, button, input, textarea, [tabindex]):focus-visible {

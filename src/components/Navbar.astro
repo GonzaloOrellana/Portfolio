@@ -11,8 +11,8 @@ function isActive(navKey: string): boolean {
 ---
 
 <!-- Strong Liquid Glass Navbar -->
-<nav class="navbar relative z-10" transition:persist="navbar">
-  <div class="navbar-brand">GO</div>
+<nav class="navbar relative z-10">
+  <a href="/" class="navbar-brand" aria-label="Inicio — Gonzalo Orellana">GO</a>
   <ul class="navbar-links">
     <li>
       <a href="/" class:list={['nav-item', { active: isActive('home') }]} data-nav="home">
@@ -79,10 +79,10 @@ function isActive(navKey: string): boolean {
 </nav>
 
 <!-- Mobile Menu Overlay -->
-<div id="menu-overlay" class="menu-overlay" transition:persist="menu-overlay"></div>
+<div id="menu-overlay" class="menu-overlay"></div>
 
 <!-- Mobile Side Menu -->
-<aside id="mobile-menu" class="mobile-menu" aria-hidden="true" transition:persist="mobile-menu">
+<aside id="mobile-menu" class="mobile-menu" aria-hidden="true">
   <button id="close-menu-btn" class="close-btn" aria-label="Cerrar menú">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <line x1="18" y1="6" x2="6" y2="18"></line>

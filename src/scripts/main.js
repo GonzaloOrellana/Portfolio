@@ -1,10 +1,6 @@
-import { navigate } from 'astro:transitions/client';
-
-let currentObserver = null;
-let pageAbortController = null;
 let lastFocusedBeforeLightbox = null;
 
-// ========== MOBILE MENU (PERSISTED) ==========
+// ========== MOBILE MENU ==========
 function setMenuOpen(isOpen, restoreFocus = false) {
   const menuBtn = document.getElementById('menu-btn');
   const closeMenuBtn = document.getElementById('close-menu-btn');
@@ -46,7 +42,7 @@ function initMobileMenu() {
   }
 }
 
-// ========== IMAGE & VIDEO LIGHTBOX (PERSISTED) ==========
+// ========== IMAGE & VIDEO LIGHTBOX ==========
 function openLightbox(mediaEl) {
   const lightbox = document.getElementById('image-lightbox');
   const lightboxImg = document.getElementById('lightbox-img');
@@ -162,20 +158,6 @@ function initGlobalListeners() {
   });
 }
 
-// ========== NAV HIGHLIGHT SYNC (PERSISTED NAVBAR) ==========
-function syncNavHighlights() {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
-  let navHighlight = '';
-  if (pathname === '/') navHighlight = 'home';
-  else if (pathname === '/sobre-mi') navHighlight = 'sobre-mi';
-  else if (pathname === '/servicios' || pathname.startsWith('/servicios/')) navHighlight = 'servicios';
-  else if (pathname === '/proyectos' || pathname.startsWith('/proyectos/')) navHighlight = 'proyectos';
-
-  document.querySelectorAll('.nav-item[data-nav]').forEach((item) => {
-    item.classList.toggle('active', item.dataset.nav === navHighlight);
-  });
-}
-
 // ========== SCROLL REVEAL & COUNTERS ==========
 function animateCounter(el) {
   const target = +el.getAttribute('data-target');
@@ -198,18 +180,13 @@ function animateCounter(el) {
 }
 
 function initAnimations() {
-  if (currentObserver) {
-    currentObserver.disconnect();
-    currentObserver = null;
-  }
-
   const revealElements = document.querySelectorAll(
     '.reveal-up, .reveal-left, .reveal-right, .reveal-scale'
   );
   if (!revealElements.length) return;
 
-  currentObserver = new IntersectionObserver(
-    (entries, observer) => {
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('active');
@@ -218,7 +195,7 @@ function initAnimations() {
           entry.target.querySelectorAll('.stat-num').forEach(animateCounter);
         }
 
-        observer.unobserve(entry.target);
+        obs.unobserve(entry.target);
       });
     },
     {
@@ -227,11 +204,11 @@ function initAnimations() {
     }
   );
 
-  revealElements.forEach((el) => currentObserver.observe(el));
+  revealElements.forEach((el) => observer.observe(el));
 }
 
 // ========== DRAG TO SCROLL HELPER ==========
-function initDragToScroll(sliderEl, signal) {
+function initDragToScroll(sliderEl) {
   if (!sliderEl) return;
   let isDown = false;
   let startX = 0;
@@ -256,112 +233,62 @@ function initDragToScroll(sliderEl, signal) {
     hasDragged = false;
   };
 
-  sliderEl.addEventListener(
-    'mousedown',
-    (e) => {
-      isDown = true;
-      hasDragged = false;
-      sliderEl.style.cursor = 'grabbing';
-      startX = e.pageX - sliderEl.offsetLeft;
-      startScrollLeft = sliderEl.scrollLeft;
-      sliderEl.style.scrollSnapType = 'none';
-      sliderEl.style.scrollBehavior = 'auto';
-    },
-    { signal }
-  );
+  sliderEl.addEventListener('mousedown', (e) => {
+    isDown = true;
+    hasDragged = false;
+    sliderEl.style.cursor = 'grabbing';
+    startX = e.pageX - sliderEl.offsetLeft;
+    startScrollLeft = sliderEl.scrollLeft;
+    sliderEl.style.scrollSnapType = 'none';
+    sliderEl.style.scrollBehavior = 'auto';
+  });
 
-  sliderEl.addEventListener('mouseleave', stopDrag, { signal });
-  window.addEventListener('mouseup', stopDrag, { signal });
+  sliderEl.addEventListener('mouseleave', stopDrag);
+  window.addEventListener('mouseup', stopDrag);
 
-  sliderEl.addEventListener(
-    'mousemove',
-    (e) => {
-      if (!isDown) return;
-      e.preventDefault();
-      const x = e.pageX - sliderEl.offsetLeft;
-      if (Math.abs(x - startX) > 5) {
-        hasDragged = true;
-      }
-      const walk = (x - startX) * 2;
-      sliderEl.scrollLeft = startScrollLeft - walk;
-    },
-    { signal }
-  );
+  sliderEl.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - sliderEl.offsetLeft;
+    if (Math.abs(x - startX) > 5) {
+      hasDragged = true;
+    }
+    const walk = (x - startX) * 2;
+    sliderEl.scrollLeft = startScrollLeft - walk;
+  });
 }
 
 // ========== PAGE-SCOPED INITIALIZATION ==========
 function initPage() {
-  if (pageAbortController) pageAbortController.abort();
-  pageAbortController = new AbortController();
-  const { signal } = pageAbortController;
-
-  syncNavHighlights();
   initAnimations();
-
-  // Ensure autoplay videos resume cleanly after View Transitions
-  document.querySelectorAll('main video[autoplay]').forEach((video) => {
-    video.play().catch(() => {});
-  });
-
-  // Project cards click & keyboard navigation
-  document.querySelectorAll('.project-card[data-href]').forEach((card) => {
-    const href = card.dataset.href;
-    if (!href) return;
-
-    card.addEventListener(
-      'click',
-      (e) => {
-        if (e.target.closest('a')) return;
-        e.preventDefault();
-        navigate(href);
-      },
-      { signal }
-    );
-
-    card.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.target.closest('a')) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          navigate(href);
-        }
-      },
-      { signal }
-    );
-  });
 
   // Project filters
   const filterPills = document.querySelectorAll('.filter-pill');
   const projectCards = document.querySelectorAll('.project-card');
   filterPills.forEach((pill) => {
-    pill.addEventListener(
-      'click',
-      () => {
-        filterPills.forEach((p) => p.classList.remove('active'));
-        pill.classList.add('active');
+    pill.addEventListener('click', () => {
+      filterPills.forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
 
-        const filter = pill.dataset.filter;
-        projectCards.forEach((card) => {
-          if (filter === 'all' || card.dataset.category === filter) {
-            card.style.display = '';
-            card.style.opacity = '0';
-            requestAnimationFrame(() => {
-              card.style.opacity = '1';
-            });
-          } else {
-            card.style.display = 'none';
-          }
-        });
-      },
-      { signal }
-    );
+      const filter = pill.dataset.filter;
+      projectCards.forEach((card) => {
+        if (filter === 'all' || card.dataset.category === filter) {
+          card.style.display = '';
+          card.style.opacity = '0';
+          requestAnimationFrame(() => {
+            card.style.opacity = '1';
+          });
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
   });
 
   // Drag-to-scroll carousels
-  initDragToScroll(document.querySelector('.testimonials-slider'), signal);
+  initDragToScroll(document.querySelector('.testimonials-slider'));
   const shortsSlider = document.querySelector('.shorts-slider');
-  initDragToScroll(shortsSlider, signal);
+  initDragToScroll(shortsSlider);
 
   // YouTube Shorts click-to-load
   function activateShort(wrapper) {
@@ -386,24 +313,16 @@ function initPage() {
   }
 
   document.querySelectorAll('.short-wrapper').forEach((wrapper) => {
-    wrapper.addEventListener(
-      'click',
-      () => {
-        if (shortsSlider && shortsSlider.dataset.justDragged === 'true') return;
+    wrapper.addEventListener('click', () => {
+      if (shortsSlider && shortsSlider.dataset.justDragged === 'true') return;
+      activateShort(wrapper);
+    });
+    wrapper.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
         activateShort(wrapper);
-      },
-      { signal }
-    );
-    wrapper.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          activateShort(wrapper);
-        }
-      },
-      { signal }
-    );
+      }
+    });
   });
 
   // YouTube Shorts carousel controls
@@ -417,35 +336,23 @@ function initPage() {
       return firstCard.offsetWidth + gap;
     };
 
-    shortsPrevBtn.addEventListener(
-      'click',
-      () => {
-        shortsSlider.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
-      },
-      { signal }
-    );
-    shortsNextBtn.addEventListener(
-      'click',
-      () => {
-        shortsSlider.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
-      },
-      { signal }
-    );
+    shortsPrevBtn.addEventListener('click', () => {
+      shortsSlider.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+    });
+    shortsNextBtn.addEventListener('click', () => {
+      shortsSlider.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+    });
   }
 
   // Courses accordion
   const coursesToggle = document.getElementById('courses-toggle-btn');
   const coursesList = document.getElementById('courses-list');
   if (coursesToggle && coursesList) {
-    coursesToggle.addEventListener(
-      'click',
-      () => {
-        const isExpanded = coursesToggle.getAttribute('aria-expanded') === 'true';
-        coursesToggle.setAttribute('aria-expanded', String(!isExpanded));
-        coursesList.classList.toggle('open');
-      },
-      { signal }
-    );
+    coursesToggle.addEventListener('click', () => {
+      const isExpanded = coursesToggle.getAttribute('aria-expanded') === 'true';
+      coursesToggle.setAttribute('aria-expanded', String(!isExpanded));
+      coursesList.classList.toggle('open');
+    });
   }
 
   // Contact form (AJAX Formspree)
@@ -455,67 +362,485 @@ function initPage() {
     const submitBtn = contactForm.querySelector('.contact-submit-btn');
     const originalBtnText = submitBtn ? submitBtn.textContent.trim() : 'Enviar mensaje';
 
-    contactForm.addEventListener(
-      'submit',
-      async (e) => {
-        e.preventDefault();
-        formStatus.textContent = '';
-        formStatus.className = 'form-status';
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formStatus.textContent = '';
+      formStatus.className = 'form-status';
 
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Enviando...';
-        }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando...';
+      }
 
-        try {
-          const response = await fetch(contactForm.action, {
-            method: contactForm.method || 'POST',
-            body: new FormData(contactForm),
-            headers: { Accept: 'application/json' },
-          });
+      try {
+        const response = await fetch(contactForm.action, {
+          method: contactForm.method || 'POST',
+          body: new FormData(contactForm),
+          headers: { Accept: 'application/json' },
+        });
 
-          if (response.ok) {
-            contactForm.reset();
-            formStatus.textContent = '¡Mensaje enviado! Te responderé lo antes posible.';
-            formStatus.classList.add('form-status--success');
-          } else {
-            const data = await response.json().catch(() => null);
-            const errorMsg =
-              data?.errors?.map((err) => err.message).join(', ') ||
-              'No se pudo enviar el mensaje. Intentá nuevamente o escribime por email.';
-            formStatus.textContent = errorMsg;
-            formStatus.classList.add('form-status--error');
-          }
-        } catch {
-          formStatus.textContent =
-            'Ocurrió un problema de conexión. Intentá nuevamente en unos instantes.';
+        if (response.ok) {
+          contactForm.reset();
+          formStatus.textContent = '¡Mensaje enviado! Te responderé lo antes posible.';
+          formStatus.classList.add('form-status--success');
+        } else {
+          const data = await response.json().catch(() => null);
+          const errorMsg =
+            data?.errors?.map((err) => err.message).join(', ') ||
+            'No se pudo enviar el mensaje. Intentá nuevamente o escribime por email.';
+          formStatus.textContent = errorMsg;
           formStatus.classList.add('form-status--error');
-        } finally {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalBtnText;
-          }
         }
-      },
-      { signal }
-    );
+      } catch {
+        formStatus.textContent =
+          'Ocurrió un problema de conexión. Intentá nuevamente en unos instantes.';
+        formStatus.classList.add('form-status--error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
+    });
   }
 }
 
-// Bootstrap once
+// ========== LIVING CELL GLOW (VISCOELASTIC FINGER TOUCH) ==========
+function initLivingGlow() {
+  const wrapper = document.querySelector('.glow-wrapper');
+  const canvas = document.querySelector('.glow-canvas');
+  if (!wrapper || !canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // Render grid (4px/px) + coarse viscoelastic tissue mesh (16px/node)
+  const BOX_W = 1000;
+  const BOX_H = 740;
+  const W = 250;
+  const H = 185;
+  const N = W * H;
+  const BINS = 1024;
+  const ANG_STEP = (Math.PI * 2) / BINS;
+  const INV_TAU = BINS / (Math.PI * 2);
+  canvas.width = W;
+  canvas.height = H;
+
+  const CELL = 16;
+  const MW = Math.ceil(BOX_W / CELL) + 2; // 65
+  const MH = Math.ceil(BOX_H / CELL) + 2; // 49
+  const MN = MW * MH;
+
+  const ux = new Float32Array(MN);
+  const uy = new Float32Array(MN);
+  const vx = new Float32Array(MN);
+  const vy = new Float32Array(MN);
+  const ax = new Float32Array(MN);
+  const ay = new Float32Array(MN);
+  const nodeDiv = new Float32Array(MN);
+
+  const dist1 = new Float32Array(N);
+  const dist2 = new Float32Array(N);
+  const ang1 = new Uint16Array(N);
+  const ang2 = new Uint16Array(N);
+  const baseR = new Float32Array(N);
+  const baseG = new Float32Array(N);
+  const invR1 = new Float32Array(BINS);
+  const invR2 = new Float32Array(BINS);
+
+  const imgData = ctx.createImageData(W, H);
+  const buf32 = new Uint32Array(imgData.data.buffer);
+  const isLE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+  const pack = isLE
+    ? (r, g, b, a) => (a << 24) | (b << 16) | (g << 8) | r
+    : (r, g, b, a) => (r << 24) | (g << 16) | (b << 8) | a;
+
+  const R1_BASE = 375;
+  const R2_BASE = 310;
+  let activeW = 0;
+  let activeH = 0;
+
+  for (let y = 0; y < H; y++) {
+    const py = ((y + 0.5) * BOX_H) / H;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const px = ((x + 0.5) * BOX_W) / W;
+
+      const dx1 = px - 240;
+      const dy1 = py - 185;
+      const d1 = Math.hypot(dx1, dy1);
+      const dx2 = px - 520;
+      const dy2 = py - 195;
+      const d2 = Math.hypot(dx2, dy2);
+
+      dist1[i] = d1;
+      dist2[i] = d2;
+      ang1[i] = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
+      ang2[i] = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+
+      const w1 = Math.max(0, 1 - d1 / 500);
+      const w2 = Math.max(0, 1 - d2 / 430) * 0.65;
+      const t2 = w2 / (w1 + w2 + 1e-5);
+      baseR[i] = 96 + (49 - 96) * t2;
+      baseG[i] = 177 + (154 - 177) * t2;
+
+      // Extra margin (+18 cells = 72px) so outward protoplasm stretches render without clipping
+      if (d1 < R1_BASE * 1.32 + 72 || d2 < R2_BASE * 1.32 + 72) {
+        if (x + 1 > activeW) activeW = Math.min(W - 1, x + 1);
+        if (y + 1 > activeH) activeH = Math.min(H - 1, y + 1);
+      }
+    }
+  }
+
+  // Viscoelastic protoplasm constants (soft squish + gentle elastic rebound)
+  const C2 = 13 * 13;
+  const W0 = 5.0;
+  const W2 = W0 * W0;
+  const GAMMA = 2 * 0.36 * W0;
+  const NU = 5.5;
+  const STEP = 1 / 120;
+  const MAX_DISP = 85;
+
+  let meshActive = false;
+  let fingerX = null;
+  let fingerY = null;
+  let lastTime = 0;
+  let acc = 0;
+
+  function updateMembrane(t) {
+    for (let k = 0; k < BINS; k++) {
+      const th = k * ANG_STEP;
+      const r1 =
+        R1_BASE *
+        (1 +
+          0.045 * Math.sin(th + t * 0.42) +
+          0.105 * Math.sin(2 * th + t * 0.68) +
+          0.078 * Math.sin(3 * th - t * 0.53 + 1.1) +
+          0.052 * Math.sin(4 * th + t * 0.84 + 2.4) +
+          0.03 * Math.sin(5 * th - t * 0.46 + 0.7));
+      const r2 =
+        R2_BASE *
+        (1 +
+          0.05 * Math.cos(th - t * 0.36) +
+          0.11 * Math.sin(2 * th - t * 0.61 + 0.8) +
+          0.082 * Math.sin(3 * th + t * 0.57 + 2.1) +
+          0.055 * Math.sin(4 * th - t * 0.76 + 0.4) +
+          0.032 * Math.sin(5 * th + t * 0.49 + 1.7));
+      invR1[k] = 1 / r1;
+      invR2[k] = 1 / r2;
+    }
+  }
+
+  function substep() {
+    const hasFinger = fingerX !== null;
+    for (let j = 1; j < MH - 1; j++) {
+      const ny = j * CELL;
+      let k = j * MW + 1;
+      for (let i = 1; i < MW - 1; i++, k++) {
+        const lapX = ux[k - 1] + ux[k + 1] + ux[k - MW] + ux[k + MW] - 4 * ux[k];
+        const lapY = uy[k - 1] + uy[k + 1] + uy[k - MW] + uy[k + MW] - 4 * uy[k];
+        const lvX = vx[k - 1] + vx[k + 1] + vx[k - MW] + vx[k + MW] - 4 * vx[k];
+        const lvY = vy[k - 1] + vy[k + 1] + vy[k - MW] + vy[k + MW] - 4 * vy[k];
+
+        let fx = C2 * lapX - W2 * ux[k] - GAMMA * vx[k] + NU * lvX;
+        let fy = C2 * lapY - W2 * uy[k] - GAMMA * vy[k] + NU * lvY;
+
+        // Continuous soft fingertip pressure: indents membrane & parts cytoplasm under cursor
+        if (hasFinger) {
+          const dx = i * CELL - fingerX;
+          const dy = ny - fingerY;
+          const d = Math.hypot(dx, dy);
+          if (d > 0.1 && d < 110) {
+            const r = d / 110;
+            const p = r * (1 - r * r) * (1 - r * r) * 3.1;
+            const push = 48 * p * 38;
+            fx += (dx / d) * push;
+            fy += (dy / d) * push;
+          }
+        }
+
+        ax[k] = fx;
+        ay[k] = fy;
+      }
+    }
+
+    let energy = 0;
+    for (let j = 1; j < MH - 1; j++) {
+      let k = j * MW + 1;
+      for (let i = 1; i < MW - 1; i++, k++) {
+        vx[k] += ax[k] * STEP;
+        vy[k] += ay[k] * STEP;
+        let dx = ux[k] + vx[k] * STEP;
+        let dy = uy[k] + vy[k] * STEP;
+        const mag = Math.hypot(dx, dy);
+        if (mag > MAX_DISP) {
+          const s = MAX_DISP / mag;
+          dx *= s;
+          dy *= s;
+        }
+        ux[k] = dx;
+        uy[k] = dy;
+        const e = Math.abs(dx) + Math.abs(dy) + (Math.abs(vx[k]) + Math.abs(vy[k])) * 0.05;
+        if (e > energy) energy = e;
+      }
+    }
+    return energy;
+  }
+
+  function computeDivergence() {
+    const inv2Cell = 1 / (2 * CELL);
+    for (let j = 1; j < MH - 1; j++) {
+      let k = j * MW + 1;
+      for (let i = 1; i < MW - 1; i++, k++) {
+        nodeDiv[k] = (ux[k + 1] - ux[k - 1] + uy[k + MW] - uy[k - MW]) * inv2Cell;
+      }
+    }
+  }
+
+  function render(t) {
+    updateMembrane(t);
+    if (meshActive) computeDivergence();
+
+    const scaleX = BOX_W / W;
+    const scaleY = BOX_H / H;
+    const invCell = 1 / CELL;
+
+    for (let y = 0; y <= activeH; y++) {
+      const py = (y + 0.5) * scaleY;
+      const gy = py * invCell;
+      const mj = gy | 0;
+      const ty = gy - mj;
+      const row0 = mj * MW;
+      const row1 = row0 + MW;
+      let i = y * W;
+
+      for (let x = 0; x <= activeW; x++, i++) {
+        let u1, u2;
+        let div = 0;
+
+        if (meshActive) {
+          const px = (x + 0.5) * scaleX;
+          const gx = px * invCell;
+          const mi = gx | 0;
+          const tx = gx - mi;
+          const k00 = row0 + mi;
+          const k10 = k00 + 1;
+          const k01 = row1 + mi;
+          const k11 = k01 + 1;
+          const w00 = (1 - tx) * (1 - ty);
+          const w10 = tx * (1 - ty);
+          const w01 = (1 - tx) * ty;
+          const w11 = tx * ty;
+
+          const dx = ux[k00] * w00 + ux[k10] * w10 + ux[k01] * w01 + ux[k11] * w11;
+          const dy = uy[k00] * w00 + uy[k10] * w10 + uy[k01] * w01 + uy[k11] * w11;
+          div = nodeDiv[k00] * w00 + nodeDiv[k10] * w10 + nodeDiv[k01] * w01 + nodeDiv[k11] * w11;
+
+          if (Math.abs(dx) + Math.abs(dy) > 0.08) {
+            const qx = px - dx;
+            const qy = py - dy;
+            const dx1 = qx - 240;
+            const dy1 = qy - 185;
+            const dx2 = qx - 520;
+            const dy2 = qy - 195;
+            const a1 = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
+            const a2 = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+            u1 = Math.hypot(dx1, dy1) * invR1[a1];
+            u2 = Math.hypot(dx2, dy2) * invR2[a2];
+          } else {
+            u1 = dist1[i] * invR1[ang1[i]];
+            u2 = dist2[i] * invR2[ang2[i]];
+          }
+        } else {
+          u1 = dist1[i] * invR1[ang1[i]];
+          u2 = dist2[i] * invR2[ang2[i]];
+        }
+
+        const f1 = u1 < 1 ? (1 - u1 * u1) * (1 - u1 * u1) : 0;
+        const f2 = u2 < 1 ? (1 - u2 * u2) * (1 - u2 * u2) : 0;
+        const field = f1 + 0.66 * f2;
+
+        if (field <= 0.008) {
+          buf32[i] = 0;
+          continue;
+        }
+
+        // Wide feathered cell border (~155px) that melts softly into the white background
+        const s = field >= 0.45 ? 1 : (field - 0.008) / 0.442;
+        const sm = s * s * (3 - 2 * s);
+        const m = sm * (0.62 + 0.38 * s);
+        const core = field > 0.45 ? Math.min(1, (field - 0.45) * 1.3) : 0;
+        let a = m * (0.31 + 0.09 * core);
+        let r = baseR[i];
+        let g = baseG[i];
+
+        // Tactile squish shading: thinner translucent spot under finger, soft cushion rim around it
+        if (meshActive && Math.abs(div) > 0.005) {
+          if (div > 0) {
+            const thin = Math.min(0.42, div * 0.55) * m;
+            a *= 1 - thin;
+            r += (215 - r) * thin * 0.6;
+            g += (238 - g) * thin * 0.6;
+          } else {
+            const bulge = Math.min(0.32, -div * 0.5) * m;
+            a = Math.min(0.5, a + bulge * 0.14);
+            r += (44 - r) * bulge * 0.45;
+            g += (148 - g) * bulge * 0.45;
+          }
+        }
+
+        buf32[i] = pack(
+          r < 0 ? 0 : r > 255 ? 255 : r | 0,
+          g < 0 ? 0 : g > 255 ? 255 : g | 0,
+          255,
+          a <= 0 ? 0 : a >= 1 ? 255 : (a * 255 + 0.5) | 0
+        );
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function loop(now) {
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
+    lastTime = now;
+
+    if (meshActive) {
+      acc += dt;
+      let energy = 1;
+      let steps = 0;
+      while (acc >= STEP && steps < 5) {
+        energy = substep();
+        acc -= STEP;
+        steps++;
+      }
+      if (steps > 0 && fingerX === null && energy <= 0.06) {
+        ux.fill(0);
+        uy.fill(0);
+        vx.fill(0);
+        vy.fill(0);
+        nodeDiv.fill(0);
+        meshActive = false;
+        acc = 0;
+      }
+    }
+
+    render(now * 0.001);
+    requestAnimationFrame(loop);
+  }
+
+  render(0);
+  wrapper.classList.add('is-water');
+  requestAnimationFrame(loop);
+
+  // Drag cytoplasm & membrane viscoelastically along finger motion
+  function dragCell(px, py, dfx, dfy) {
+    const R = 120;
+    const i0 = Math.max(1, Math.floor((px - R) / CELL));
+    const i1 = Math.min(MW - 2, Math.ceil((px + R) / CELL));
+    const j0 = Math.max(1, Math.floor((py - R) / CELL));
+    const j1 = Math.min(MH - 2, Math.ceil((py + R) / CELL));
+    const invR2 = 1 / (R * R);
+
+    for (let j = j0; j <= j1; j++) {
+      const dy = j * CELL - py;
+      for (let i = i0; i <= i1; i++) {
+        const dx = i * CELL - px;
+        const u2 = (dx * dx + dy * dy) * invR2;
+        if (u2 >= 1) continue;
+        const w = (1 - u2) * (1 - u2);
+        const k = j * MW + i;
+        vx[k] = Math.max(-520, Math.min(520, vx[k] + dfx * 5.2 * w));
+        vy[k] = Math.max(-520, Math.min(520, vy[k] + dfy * 5.2 * w));
+      }
+    }
+    meshActive = true;
+  }
+
+  // Firm fingertip poke on click/tap: squishes cell inward & triggers elastic membrane wobble
+  function pokeCell(px, py) {
+    const R = 145;
+    const i0 = Math.max(1, Math.floor((px - R) / CELL));
+    const i1 = Math.min(MW - 2, Math.ceil((px + R) / CELL));
+    const j0 = Math.max(1, Math.floor((py - R) / CELL));
+    const j1 = Math.min(MH - 2, Math.ceil((py + R) / CELL));
+
+    for (let j = j0; j <= j1; j++) {
+      const dy = j * CELL - py;
+      for (let i = i0; i <= i1; i++) {
+        const dx = i * CELL - px;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.1 || d >= R) continue;
+        const r = d / R;
+        const p = r * (1 - r * r) * (1 - r * r) * 3.1;
+        const k = j * MW + i;
+        vx[k] = Math.max(-600, Math.min(600, vx[k] + (dx / d) * 440 * p));
+        vy[k] = Math.max(-600, Math.min(600, vy[k] + (dy / d) * 440 * p));
+      }
+    }
+    meshActive = true;
+  }
+
+  let prevPx = null;
+  let prevPy = null;
+  const maxReachX = (activeW + 1) * (BOX_W / W) + 90;
+  const maxReachY = (activeH + 1) * (BOX_H / H) + 90;
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (document.documentElement.classList.contains('intro')) return;
+      if (e.pointerType === 'touch') return;
+      const px = e.clientX;
+      const py = e.clientY;
+
+      if (px < 0 || px > maxReachX || py < 0 || py > maxReachY) {
+        fingerX = null;
+        fingerY = null;
+        prevPx = null;
+        prevPy = null;
+        return;
+      }
+
+      fingerX = px;
+      fingerY = py;
+      meshActive = true;
+
+      if (prevPx !== null) {
+        const dfx = Math.max(-45, Math.min(45, px - prevPx));
+        const dfy = Math.max(-45, Math.min(45, py - prevPy));
+        if (Math.abs(dfx) + Math.abs(dfy) > 0.5) {
+          dragCell(px, py, dfx, dfy);
+        }
+      }
+      prevPx = px;
+      prevPy = py;
+    },
+    { passive: true }
+  );
+
+  const releaseFinger = () => {
+    fingerX = null;
+    fingerY = null;
+    prevPx = null;
+    prevPy = null;
+  };
+  document.addEventListener('mouseleave', releaseFinger);
+  window.addEventListener('blur', releaseFinger);
+
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (document.documentElement.classList.contains('intro')) return;
+      const px = e.clientX;
+      const py = e.clientY;
+      if (px < 0 || px > maxReachX || py < 0 || py > maxReachY) return;
+      pokeCell(px, py);
+    },
+    { passive: true }
+  );
+}
+
 initGlobalListeners();
-
-document.addEventListener('astro:before-swap', () => {
-  setMenuOpen(false, false);
-  closeLightbox();
-  if (currentObserver) {
-    currentObserver.disconnect();
-    currentObserver = null;
-  }
-  if (pageAbortController) {
-    pageAbortController.abort();
-    pageAbortController = null;
-  }
-});
-
-document.addEventListener('astro:page-load', initPage);
+initLivingGlow();
+initPage();
