@@ -24,7 +24,7 @@ import { techStack } from '../data/techStack';
           <div class="cta-group">
             <a href="/proyectos" class="primary-cta" data-portrait-mood="stars">
               Ver Proyectos
-              <span class="cta-icon">
+              <span class="cta-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
@@ -34,7 +34,7 @@ import { techStack } from '../data/techStack';
 
             <a href="/sobre-mi" class="secondary-cta">
               Saber más
-              <span class="cta-icon cta-icon-alt">
+              <span class="cta-icon cta-icon-alt" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
@@ -46,7 +46,7 @@ import { techStack } from '../data/techStack';
 
         <!-- Right Side: Profile Photo -->
         <div class="hero-right hero-enter delay-100">
-          <LivingPortrait base="/portrait-3d/" softMask={false} alt="Gonzalo Orellana" />
+          <LivingPortrait base="/portrait-3d/" preset="3d" softMask={false} alt="Gonzalo Orellana" />
         </div>
       </div>
 
