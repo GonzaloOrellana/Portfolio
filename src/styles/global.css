@@ -247,7 +247,8 @@ body {
 .mobile-menu {
   position: fixed;
   inset: 0 auto 0 0;
-  width: min(78vw, 300px);
+  width: fit-content;
+  max-width: min(85vw, 300px);
   background: rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
@@ -255,7 +256,9 @@ body {
   display: flex;
   flex-direction: column;
   padding: calc(80px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
-  border-right: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-left: none;
+  border-radius: 0 24px 24px 0;
   box-shadow: 20px 0 40px rgba(0, 0, 0, 0.05);
   visibility: hidden;
   transform: translateX(-100%);
@@ -286,6 +289,7 @@ body {
   text-decoration: none;
   font-size: 18px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Strong Liquid Glass Navbar */
