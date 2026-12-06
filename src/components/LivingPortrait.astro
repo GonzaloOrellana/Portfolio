@@ -1884,6 +1884,18 @@ const initialImg = manifest?.find((f) => /^closed\.(webp|png)$/i.test(f)) ?? res
     }
 
     // ── Arranque: rest + closed + half primero, luego el resto en segundo plano ──
+    const isCoarse = matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+    let pageHidden = false;
+    let pendingQueue: string[] = [];
+    const drainQueue = () => {
+      const workers = isCoarse ? 1 : 3;
+      const worker = async () => {
+        while (pendingQueue.length && !destroyed && !pageHidden) {
+          await loadTex(pendingQueue.shift()!);
+        }
+      };
+      return Promise.all(Array.from({ length: workers }, worker));
+    };
     compose();
     (async () => {
       const blinkP = Promise.all([loadTex('closed'), loadTex('half')]);
@@ -1907,11 +1919,9 @@ const initialImg = manifest?.find((f) => /^closed\.(webp|png)$/i.test(f)) ?? res
       } else if (!introLocked) {
         wakeTimer = window.setTimeout(() => wake(performance.now()), 280);
       }
-      const queue = LOAD_ORDER.filter((id) => !imgs.has(id));
-      const worker = async () => {
-        while (queue.length && !destroyed) await loadTex(queue.shift()!);
-      };
-      await Promise.all([worker(), worker(), worker()]);
+      pendingQueue = LOAD_ORDER.filter((id) => !imgs.has(id));
+      if (isCoarse) await new Promise((r) => setTimeout(r, 350));
+      if (!destroyed && !pageHidden) await drainQueue();
     })();
 
     const cleanup = () => {
@@ -1942,6 +1952,7 @@ const initialImg = manifest?.find((f) => /^closed\.(webp|png)$/i.test(f)) ?? res
     window.addEventListener(
       'pagehide',
       (e) => {
+        pageHidden = true;
         if (e.persisted) {
           stopLoop();
           if (act) endAct(performance.now());
@@ -1954,9 +1965,13 @@ const initialImg = manifest?.find((f) => /^closed\.(webp|png)$/i.test(f)) ?? res
     window.addEventListener(
       'pageshow',
       (e) => {
-        if (e.persisted && !destroyed && visible) {
-          rectT = 0;
-          startLoop();
+        pageHidden = false;
+        if (e.persisted && !destroyed) {
+          if (visible) {
+            rectT = 0;
+            startLoop();
+          }
+          if (pendingQueue.length) drainQueue();
         }
       },
       { signal },

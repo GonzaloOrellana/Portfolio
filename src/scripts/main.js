@@ -1,4 +1,5 @@
 let lastFocusedBeforeLightbox = null;
+let syncGlowState = null;
 
 const ZOOMABLE_MEDIA_SELECTOR =
   '.pdetail-image img, .pdetail-image video, .pdetail-image-card img, .pdetail-tutorial-image img, .pdetail-tutorial-image video, .pdetail-images-2col img, img.zoomable';
@@ -46,6 +47,7 @@ function setMenuOpen(isOpen, restoreFocus = false) {
   } else if (!isOpen && restoreFocus && menuBtn) {
     menuBtn.focus({ preventScroll: true });
   }
+  if (syncGlowState) syncGlowState();
 }
 
 function initMobileMenu() {
@@ -72,6 +74,7 @@ function initMobileMenu() {
       if (e.target.closest('a')) setMenuOpen(false, false);
     });
   }
+  window.addEventListener('pagehide', () => setMenuOpen(false, false));
 }
 
 // ========== IMAGE & VIDEO LIGHTBOX ==========
@@ -592,13 +595,17 @@ function initLivingGlow() {
     ? document.querySelector('.about-content')
     : null;
 
-  // Render grid (4px/px) + coarse viscoelastic tissue mesh (16px/node)
+  // Render grid (4px desktop / 8px mobile) + coarse viscoelastic tissue mesh (16px/node)
   // On non-home pages the width covers full viewport so the top canopy expands symmetrically edge-to-edge
+  const isMobile = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+  const PIXEL = isMobile ? 8 : 4;
   const BOX_H = 740;
-  const H = 185;
+  const H = Math.round(BOX_H / PIXEL);
   const CELL = 16;
   const MH = Math.ceil(BOX_H / CELL) + 2; // 49
-  const BINS = 1024;
+  const BINS = isMobile ? 256 : 1024;
+  const BIN_MASK = BINS - 1;
+  const MIN_FRAME_MS = isMobile ? 33 : 0;
   const ANG_STEP = (Math.PI * 2) / BINS;
   const INV_TAU = BINS / (Math.PI * 2);
   const R1_BASE = 375;
@@ -633,7 +640,7 @@ function initLivingGlow() {
     const prevVy = vy;
 
     BOX_W = nextBoxW;
-    W = BOX_W / 4;
+    W = Math.round(BOX_W / PIXEL);
     N = W * H;
     MW = Math.ceil(BOX_W / CELL) + 2;
     MN = MW * MH;
@@ -690,8 +697,8 @@ function initLivingGlow() {
 
         dist1[i] = d1;
         dist2[i] = d2;
-        ang1[i] = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
-        ang2[i] = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+        ang1[i] = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & BIN_MASK;
+        ang2[i] = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & BIN_MASK;
 
         const w1 = Math.max(0, 1 - d1 / 500);
         const w2 = Math.max(0, 1 - d2 / 430) * 0.65;
@@ -1012,8 +1019,8 @@ function initLivingGlow() {
               const dy1 = qy - 185;
               const dx2 = qx - 520;
               const dy2 = qy - 195;
-              const a1 = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & 1023;
-              const a2 = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & 1023;
+              const a1 = ((Math.atan2(dy1, dx1) + Math.PI) * INV_TAU) & BIN_MASK;
+              const a2 = ((Math.atan2(dy2, dx2) + Math.PI) * INV_TAU) & BIN_MASK;
               u1 = Math.hypot(dx1, dy1) * invR1[a1];
               u2 = Math.hypot(dx2, dy2) * invR2[a2];
             } else {
@@ -1132,8 +1139,8 @@ function initLivingGlow() {
         const nx2 = (qx - ms.cx2) * invRx2;
         const ny2 = (qy - ms.cy2) * invRy2;
 
-        const a1 = ((Math.atan2(ny1, nx1) + Math.PI) * INV_TAU) & 1023;
-        const a2 = ((Math.atan2(ny2, nx2) + Math.PI) * INV_TAU) & 1023;
+        const a1 = ((Math.atan2(ny1, nx1) + Math.PI) * INV_TAU) & BIN_MASK;
+        const a2 = ((Math.atan2(ny2, nx2) + Math.PI) * INV_TAU) & BIN_MASK;
         const u1 = Math.hypot(nx1, ny1) * wob1[a1];
         const u2 = Math.hypot(nx2, ny2) * wob2[a2];
 
@@ -1184,8 +1191,14 @@ function initLivingGlow() {
   }
 
   let glowRaf = 0;
+  let lastRender = 0;
+  const mobileMenuEl = document.getElementById('mobile-menu');
   function canRunGlow() {
-    return !document.hidden && !document.documentElement.classList.contains('intro');
+    return (
+      !document.hidden &&
+      !document.documentElement.classList.contains('intro') &&
+      !mobileMenuEl?.classList.contains('open')
+    );
   }
 
   let prevPx = null;
@@ -1194,6 +1207,12 @@ function initLivingGlow() {
   function loop(now) {
     glowRaf = 0;
     if (!canRunGlow()) return;
+
+    if (MIN_FRAME_MS && lastRender && now - lastRender < MIN_FRAME_MS) {
+      glowRaf = requestAnimationFrame(loop);
+      return;
+    }
+    lastRender = now;
 
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
     lastTime = now;
@@ -1244,6 +1263,7 @@ function initLivingGlow() {
     if (canRunGlow()) {
       if (!glowRaf) {
         lastTime = 0;
+        lastRender = 0;
         glowRaf = requestAnimationFrame(loop);
       }
     } else if (glowRaf) {
@@ -1251,12 +1271,22 @@ function initLivingGlow() {
       glowRaf = 0;
     }
   }
+  syncGlowState = syncGlowLoop;
 
   render(0);
   wrapper.classList.add('is-water');
   syncGlowLoop();
 
   document.addEventListener('visibilitychange', syncGlowLoop);
+  window.addEventListener('pagehide', () => {
+    if (glowRaf) {
+      cancelAnimationFrame(glowRaf);
+      glowRaf = 0;
+    }
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) syncGlowLoop();
+  });
   if (document.documentElement.classList.contains('intro')) {
     const introObserver = new MutationObserver(() => {
       if (!document.documentElement.classList.contains('intro')) {

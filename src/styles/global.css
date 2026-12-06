@@ -55,9 +55,11 @@ body {
   scroll-margin-top: calc(96px + env(safe-area-inset-top));
 }
 
-/* Native MPA Cross-Document View Transitions (no JS router) */
-@view-transition {
-  navigation: auto;
+/* Native MPA Cross-Document View Transitions (desktop only: avoids mobile 4s render-blocking timeout) */
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 ::view-transition-old(root),
@@ -127,8 +129,8 @@ body {
 .bg-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
   -webkit-filter: blur(60px);
+  filter: blur(60px);
   transform: translate3d(0, 0, 0);
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -159,8 +161,8 @@ body {
   width: 1000px;
   height: 740px;
   opacity: 0;
-  filter: blur(2.5px);
   -webkit-filter: blur(2.5px);
+  filter: blur(2.5px);
   pointer-events: none;
   transition: opacity 0.35s ease;
 }
@@ -204,8 +206,8 @@ body {
   height: 44px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow:
     -4px -4px 8px rgba(255, 255, 255, 0.8),
@@ -232,8 +234,8 @@ body {
   inset: 0;
   z-index: 90;
   background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -250,8 +252,8 @@ body {
   width: fit-content;
   max-width: min(85vw, 300px);
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -306,8 +308,8 @@ body {
 
   /* Visuals */
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(50px);
   -webkit-backdrop-filter: blur(50px);
+  backdrop-filter: blur(50px);
   border-radius: 100px;
 
   /* Details & FX */
@@ -414,8 +416,8 @@ body {
   /* Blue Styling */
   color: #ffffff;
   background-color: var(--blue-cta);
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   box-shadow: inset 0px 4px 4px 0px rgba(255, 255, 255, 0.35),
     0 12px 24px rgba(0, 132, 255, 0.25);
 
@@ -501,8 +503,8 @@ body {
 
   /* Liquid Glass Style */
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(50px);
   -webkit-backdrop-filter: blur(50px);
+  backdrop-filter: blur(50px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: inset 0px 4px 4px 0px rgba(255, 255, 255, 0.25),
     0 15px 30px -10px rgba(0, 0, 0, 0.05);
@@ -581,8 +583,8 @@ body {
 
   /* Color and FX */
   background-color: var(--blue-cta);
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 
   /* Details */
   border-radius: 100px;
@@ -639,8 +641,8 @@ body {
   border-radius: 100px;
   border: 1px solid rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   color: #111;
   text-decoration: none;
   font-weight: 500;
@@ -710,8 +712,8 @@ body {
   white-space: nowrap;
   position: relative;
   /* Fades at the edges */
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   padding: 10px 0;
 }
 
@@ -746,8 +748,8 @@ body {
   border: none;
   padding: 0;
   border-radius: 0;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition: color 0.3s ease, transform 0.3s ease;
   user-select: none;
 }
@@ -865,8 +867,8 @@ body {
   border-radius: 100px;
   border: 1px solid rgba(0, 0, 0, 0.08);
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   color: #555;
   font-family: var(--font-body);
   font-weight: 500;
@@ -920,8 +922,8 @@ body {
   text-decoration: none;
   color: inherit;
   background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow:
     inset 0 4px 6px rgba(255, 255, 255, 0.4),
@@ -1115,8 +1117,8 @@ body {
   display: flex;
   flex-direction: column;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 24px;
   padding: clamp(24px, 3.5vh, 36px) 28px;
@@ -1238,8 +1240,8 @@ body {
   align-items: center;
   gap: 8px;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 100px;
   padding: 8px 20px 8px 12px;
@@ -1313,8 +1315,8 @@ body {
 
 .sdetail-panel {
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 24px;
   padding: 32px;
@@ -1425,8 +1427,8 @@ body {
   height: 44px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow:
     -2px -2px 6px rgba(255, 255, 255, 0.8),
@@ -1583,8 +1585,8 @@ body {
   align-items: center;
   gap: 12px;
   background-color: var(--blue-cta);
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   border-radius: 100px;
   color: #ffffff;
   text-decoration: none;
@@ -1671,8 +1673,8 @@ body {
 
 .pdetail-meta {
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 24px;
   padding: 24px;
@@ -1852,8 +1854,8 @@ body {
 
 .pdetail-highlight {
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 24px;
   padding: 28px 24px;
@@ -1890,8 +1892,8 @@ body {
   display: flex;
   flex-direction: column;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: none;
   box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.5);
 }
@@ -2097,8 +2099,8 @@ body {
   /* Blue Styling */
   color: #ffffff;
   background-color: var(--blue-cta);
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   box-shadow: inset 0px 4px 4px 0px rgba(255, 255, 255, 0.35),
     0 12px 24px rgba(0, 132, 255, 0.25);
 
@@ -2163,8 +2165,8 @@ body {
   flex-direction: column;
   gap: 24px;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 32px;
   box-shadow:
@@ -2183,10 +2185,10 @@ body {
   object-position: top;
   margin-bottom: -8px;
   box-shadow: none;
-  filter: none;
   -webkit-filter: none;
-  mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
+  filter: none;
   -webkit-mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
+  mask-image: radial-gradient(circle at 50% 22%, #000000 52%, rgba(0, 0, 0, 0) 80%);
 }
 
 .about-profile-info {
@@ -2306,8 +2308,8 @@ body {
 /* Glass Content Panel */
 .about-panel {
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 32px;
   padding: 32px;
@@ -2829,8 +2831,8 @@ body {
 .contact-form-container {
   flex: 1;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 24px;
   padding: 40px;
@@ -2901,8 +2903,8 @@ body {
   /* Blue Styling */
   color: #ffffff;
   background-color: var(--blue-cta);
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   box-shadow: inset 0px 4px 4px 0px rgba(255, 255, 255, 0.35),
     0 12px 24px rgba(0, 132, 255, 0.25);
 
@@ -2964,8 +2966,8 @@ body {
   flex: 1;
   /* Make it symmetrical to the form container */
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 24px;
   padding: 40px;
@@ -3242,8 +3244,8 @@ body {
   .filter-pill,
   .back-btn,
   .shorts-control-btn {
-    backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
   }
 
   .navbar {
@@ -3612,7 +3614,8 @@ body {
           "de una nube": desenfoque que se disipa + fundido + deslizamiento suave
           El carrusel es lo último: aparece lento (1.3s – 2.9s)
    Paso 2 (3.0s – 4.8s): zoom suave y lento hasta tamaño real
-   Paso 3: página normal (la clase .intro se quita a los 5.1s)           */
+   Paso 3: página normal (la clase .intro se quita a los 5.1s)
+   En celular los tiempos se comprimen a ~2.4s (ver más abajo).          */
 html.intro {
   overflow: hidden;
 }
@@ -3799,6 +3802,52 @@ html.intro .trusted-section.hero-enter {
 
   to {
     transform: scale(1);
+  }
+}
+
+/* Celular: intro comprimida (~2.4s en vez de ~4.8s) para que la página
+   se pueda usar antes. Mismas animaciones, tiempos más cortos:
+   Paso 1 (0.1s – 1.4s): emergen de la nube
+   Paso 2 (1.4s – 2.4s): zoom hasta tamaño real
+   Después, el resplandor aparece en ~1.7s (en vez de ~4.5s). */
+@media (max-width: 768px) {
+  html.intro .app-container {
+    animation: introZoom 1s 1.4s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+
+  html.intro .navbar {
+    animation:
+      introZoom 1s 1.4s cubic-bezier(0.65, 0, 0.35, 1) backwards,
+      introCloud 0.5s 0.1s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+      introNavOpen 0.6s 0.4s cubic-bezier(0.76, 0, 0.24, 1) backwards;
+  }
+
+  html.intro .navbar-brand {
+    animation: introNavBrand 0.6s 0.4s cubic-bezier(0.76, 0, 0.24, 1) backwards;
+  }
+
+  html.intro .hamburger-btn {
+    animation: introNavItem 0.4s 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  html.intro .hero-left.hero-enter {
+    animation: introCloudLeft 0.9s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html.intro .hero-right.hero-enter {
+    animation: introCloudRight 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html.intro .trusted-section.hero-enter {
+    animation: introCloud 0.8s 0.6s cubic-bezier(0.33, 0, 0.2, 1) both;
+  }
+
+  .glow-wrapper {
+    transition: opacity 1.6s 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glow-field {
+    transition: transform 1.8s 0.1s cubic-bezier(0.25, 0.8, 0.25, 1);
   }
 }
 
@@ -3994,8 +4043,8 @@ html.intro .trusted-section.hero-enter {
   width: 100%;
   height: 100%;
   background: rgba(10, 15, 25, 0.82);
-  backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
   cursor: zoom-out;
 }
 
@@ -4026,8 +4075,8 @@ html.intro .trusted-section.hero-enter {
   height: 42px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: #ffffff;
   display: flex;
@@ -4083,8 +4132,8 @@ html.intro .trusted-section.hero-enter {
   color: rgba(255, 255, 255, 0.9);
   text-align: center;
   background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   padding: 6px 18px;
   border-radius: 100px;
   border: 1px solid rgba(255, 255, 255, 0.15);
