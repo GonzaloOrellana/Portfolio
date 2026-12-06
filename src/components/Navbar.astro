@@ -1,23 +1,38 @@
 ---
-const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 
 function isActive(navKey: string): boolean {
-  if (navKey === 'home') return pathname === '/';
-  if (navKey === 'sobre-mi') return pathname === '/sobre-mi';
-  if (navKey === 'servicios') return pathname === '/servicios' || pathname.startsWith('/servicios/');
-  if (navKey === 'proyectos') return pathname === '/proyectos' || pathname.startsWith('/proyectos/');
+  if (navKey === "home") return pathname === "/";
+  if (navKey === "sobre-mi") return pathname === "/sobre-mi";
+  if (navKey === "servicios")
+    return pathname === "/servicios" || pathname.startsWith("/servicios/");
+  if (navKey === "proyectos")
+    return pathname === "/proyectos" || pathname.startsWith("/proyectos/");
   return false;
 }
 ---
 
 <!-- Strong Liquid Glass Navbar -->
 <nav class="navbar relative z-10">
-  <a href="/" class="navbar-brand" aria-label="Inicio — Gonzalo Orellana">GO</a>
+  <a href="/" class="navbar-brand" aria-label="Inicio — Gonzalo Orellana">
+    GO
+  </a>
   <ul class="navbar-links">
     <li>
-      <a href="/" class:list={['nav-item', { active: isActive('home') }]} data-nav="home">
+      <a
+        href="/"
+        class:list={["nav-item", { active: isActive("home") }]}
+        data-nav="home"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
@@ -26,9 +41,20 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li>
-      <a href="/sobre-mi" class:list={['nav-item', { active: isActive('sobre-mi') }]} data-nav="sobre-mi">
+      <a
+        href="/sobre-mi"
+        class:list={["nav-item", { active: isActive("sobre-mi") }]}
+        data-nav="sobre-mi"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
@@ -37,9 +63,20 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li>
-      <a href="/servicios" class:list={['nav-item', { active: isActive('servicios') }]} data-nav="servicios">
+      <a
+        href="/servicios"
+        class:list={["nav-item", { active: isActive("servicios") }]}
+        data-nav="servicios"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
             <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
             <line x1="6" y1="6" x2="6.01" y2="6"></line>
@@ -50,9 +87,20 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li>
-      <a href="/proyectos" class:list={['nav-item', { active: isActive('proyectos') }]} data-nav="proyectos">
+      <a
+        href="/proyectos"
+        class:list={["nav-item", { active: isActive("proyectos") }]}
+        data-nav="proyectos"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
             <polyline points="2 12 12 17 22 12"></polyline>
             <polyline points="2 17 12 22 22 17"></polyline>
@@ -62,15 +110,45 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
   </ul>
-  <a href="/contacto" class="navbar-cta desktop-only" data-portrait-mood="hearts">
+  <a
+    href="/contacto"
+    class="navbar-cta desktop-only"
+    data-portrait-mood="hearts"
+  >
     Hablemos
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <line x1="22" y1="2" x2="11" y2="13"></line>
       <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
     </svg>
   </a>
-  <button id="menu-btn" class="hamburger-btn mobile-only" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <button
+    id="menu-btn"
+    class="hamburger-btn mobile-only"
+    aria-label="Abrir menú"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+  >
+    <svg
+      aria-hidden="true"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <line x1="4" y1="12" x2="20" y2="12"></line>
       <line x1="4" y1="6" x2="20" y2="6"></line>
       <line x1="4" y1="18" x2="20" y2="18"></line>
@@ -84,16 +162,37 @@ function isActive(navKey: string): boolean {
 <!-- Mobile Side Menu -->
 <aside id="mobile-menu" class="mobile-menu" aria-hidden="true" inert>
   <button id="close-menu-btn" class="close-btn" aria-label="Cerrar menú">
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      aria-hidden="true"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <line x1="18" y1="6" x2="6" y2="18"></line>
       <line x1="6" y1="6" x2="18" y2="18"></line>
     </svg>
   </button>
   <ul class="mobile-links">
     <li>
-      <a href="/" class:list={['nav-item', { active: isActive('home') }]} data-nav="home">
+      <a
+        href="/"
+        class:list={["nav-item", { active: isActive("home") }]}
+        data-nav="home"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
@@ -102,9 +201,20 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li>
-      <a href="/sobre-mi" class:list={['nav-item', { active: isActive('sobre-mi') }]} data-nav="sobre-mi">
+      <a
+        href="/sobre-mi"
+        class:list={["nav-item", { active: isActive("sobre-mi") }]}
+        data-nav="sobre-mi"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
@@ -113,9 +223,20 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li>
-      <a href="/servicios" class:list={['nav-item', { active: isActive('servicios') }]} data-nav="servicios">
+      <a
+        href="/servicios"
+        class:list={["nav-item", { active: isActive("servicios") }]}
+        data-nav="servicios"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
             <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
             <line x1="6" y1="6" x2="6.01" y2="6"></line>
@@ -126,9 +247,20 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li>
-      <a href="/proyectos" class:list={['nav-item', { active: isActive('proyectos') }]} data-nav="proyectos">
+      <a
+        href="/proyectos"
+        class:list={["nav-item", { active: isActive("proyectos") }]}
+        data-nav="proyectos"
+      >
         <span class="nav-icon-wrapper" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
             <polyline points="2 12 12 17 22 12"></polyline>
             <polyline points="2 17 12 22 22 17"></polyline>
@@ -138,9 +270,24 @@ function isActive(navKey: string): boolean {
       </a>
     </li>
     <li style="margin-top: 8px;">
-      <a href="/contacto" class="navbar-cta" style="width: fit-content;" data-portrait-mood="hearts">
+      <a
+        href="/contacto"
+        class="navbar-cta"
+        style="width: fit-content;"
+        data-portrait-mood="hearts"
+      >
         Hablemos
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <line x1="22" y1="2" x2="11" y2="13"></line>
           <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
         </svg>
