@@ -833,6 +833,8 @@ function initLivingGlow() {
   let curP = 0;
   let targetP = 0;
   let wasMorphing = false;
+  let returnArmed = false;
+  let returnPeakP = 0;
   let hitMinX = 0;
   let hitMaxX = (activeW + 1) * (BOX_W / W) + 90;
   let hitMinY = 0;
@@ -931,6 +933,10 @@ function initLivingGlow() {
   updateViewportMetrics();
   updateScrollTarget();
   curP = targetP;
+  if (!isHome && curP >= 0.14) {
+    returnArmed = true;
+    returnPeakP = curP;
+  }
   updateHitBounds();
 
   window.addEventListener(
@@ -1193,10 +1199,19 @@ function initLivingGlow() {
     lastTime = now;
 
     if (!isHome && curP !== targetP) {
+      const prevP = curP;
       if (Math.abs(targetP - curP) > 0.0008) {
         curP += (targetP - curP) * (1 - Math.exp(-8.2 * dt));
       } else {
         curP = targetP;
+      }
+      if (curP > returnPeakP) returnPeakP = curP;
+      if (curP >= 0.14) returnArmed = true;
+      if (returnArmed && targetP <= 0.01 && prevP > curP && curP <= 0.08) {
+        const strength = Math.min(1, 0.45 + 0.55 * returnPeakP);
+        triggerReturnBounce(strength);
+        returnArmed = false;
+        returnPeakP = 0;
       }
       updateHitBounds();
     }
@@ -1253,6 +1268,41 @@ function initLivingGlow() {
       attributes: true,
       attributeFilter: ['class'],
     });
+  }
+
+  // Soft cushion impact bounce when the cell returns to its resting spot
+  function triggerReturnBounce(strength) {
+    const cx = 335;
+    const cy = 190;
+    const R = 400;
+    const i0 = Math.max(1, Math.floor((cx - R) / CELL));
+    const i1 = Math.min(MW - 2, Math.ceil((cx + R) / CELL));
+    const j0 = Math.max(1, Math.floor((cy - R) / CELL));
+    const j1 = Math.min(MH - 2, Math.ceil((cy + R) / CELL));
+
+    for (let j = j0; j <= j1; j++) {
+      const dy = j * CELL - cy;
+      for (let i = i0; i <= i1; i++) {
+        const dx = i * CELL - cx;
+        const d = Math.hypot(dx, dy);
+        if (d >= R) continue;
+        const r = d / R;
+        const oneMinusR2 = 1 - r * r;
+        const w = oneMinusR2 * oneMinusR2;
+        const edgeBell = r * w * 3.1;
+        const k = j * MW + i;
+
+        let dvx = -135 * strength * w;
+        let dvy = 155 * strength * w;
+        if (d > 0.1) {
+          dvx += (dx / d) * 115 * strength * edgeBell;
+          dvy += (dy / d) * 115 * strength * edgeBell;
+        }
+        vx[k] = Math.max(-600, Math.min(600, vx[k] + dvx));
+        vy[k] = Math.max(-600, Math.min(600, vy[k] + dvy));
+      }
+    }
+    meshActive = true;
   }
 
   // Drag cytoplasm & membrane viscoelastically along finger motion
