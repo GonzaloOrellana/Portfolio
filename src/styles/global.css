@@ -55,11 +55,9 @@ body {
   scroll-margin-top: calc(96px + env(safe-area-inset-top));
 }
 
-/* Native MPA Cross-Document View Transitions (desktop only: avoids mobile 4s render-blocking timeout) */
-@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
+/* Native MPA Cross-Document View Transitions (no JS router) */
+@view-transition {
+  navigation: auto;
 }
 
 ::view-transition-old(root),
