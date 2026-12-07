@@ -309,6 +309,168 @@ function initAnimations() {
   revealElements.forEach((el) => observer.observe(el));
 }
 
+// ========== PROJECT FILTERS (sliding pill + FLIP grid) ==========
+const FILTER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+function initProjectFilters() {
+  const pillsWrap = document.querySelector('.filter-pills');
+  const grid = document.querySelector('.projects-grid');
+  if (!pillsWrap || !grid) return;
+
+  const pills = [...pillsWrap.querySelectorAll('.filter-pill')];
+  const cards = [...grid.querySelectorAll('.project-card')];
+  const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Sliding glass indicator behind the active pill
+  const indicator = document.createElement('span');
+  indicator.className = 'filter-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  pillsWrap.prepend(indicator);
+  pillsWrap.classList.add('has-indicator');
+
+  const moveIndicator = (pill, animate = true) => {
+    if (!animate) indicator.classList.add('no-anim');
+    indicator.style.width = `${pill.offsetWidth}px`;
+    indicator.style.height = `${pill.offsetHeight}px`;
+    indicator.style.transform = `translate(${pill.offsetLeft}px, ${pill.offsetTop}px)`;
+    if (!animate) {
+      void indicator.offsetWidth;
+      indicator.classList.remove('no-anim');
+    }
+  };
+
+  const activePill = () => pills.find((p) => p.classList.contains('active')) || pills[0];
+  moveIndicator(activePill(), false);
+  window.addEventListener('resize', () => moveIndicator(activePill(), false), { passive: true });
+  document.fonts?.ready.then(() => moveIndicator(activePill(), false));
+
+  // Grid filtering
+  const running = new Set();
+  const isShown = (card) => card.style.display !== 'none' && !card.classList.contains('is-leaving');
+
+  const resetLeaving = (card) => {
+    card.classList.remove('is-leaving');
+    card.style.display = 'none';
+    for (const prop of ['position', 'top', 'left', 'width', 'height']) card.style[prop] = '';
+  };
+
+  const applyFilter = (filter) => {
+    const matches = (card) => filter === 'all' || card.dataset.category === filter;
+
+    if (reduceMotionQuery.matches || !('animate' in Element.prototype)) {
+      cards.forEach((card) => {
+        const show = matches(card);
+        card.style.display = show ? '' : 'none';
+        if (show) card.classList.add('active');
+      });
+      return;
+    }
+
+    // FIRST: where every visible card is right now (mid-animation included)
+    const gridRect = grid.getBoundingClientRect();
+    const firstRects = new Map();
+    cards.forEach((card) => {
+      if (isShown(card)) firstRects.set(card, card.getBoundingClientRect());
+    });
+
+    running.forEach((anim) => anim.cancel());
+    running.clear();
+    cards.forEach((card) => {
+      if (card.classList.contains('is-leaving')) resetLeaving(card);
+    });
+
+    const staying = [];
+    const entering = [];
+    const leaving = [];
+    cards.forEach((card) => {
+      const wasShown = firstRects.has(card);
+      const show = matches(card);
+      if (wasShown && show) staying.push(card);
+      else if (!wasShown && show) entering.push(card);
+      else if (wasShown && !show) leaving.push(card);
+    });
+
+    // Leaving cards fade out where they stand, out of the grid flow
+    leaving.forEach((card) => {
+      const r = firstRects.get(card);
+      card.classList.add('is-leaving');
+      card.style.position = 'absolute';
+      card.style.top = `${r.top - gridRect.top}px`;
+      card.style.left = `${r.left - gridRect.left}px`;
+      card.style.width = `${r.width}px`;
+      card.style.height = `${r.height}px`;
+    });
+
+    // Entering cards join the layout already revealed (skip the 1s scroll-reveal transition)
+    entering.forEach((card) => {
+      card.style.transition = 'none';
+      card.style.display = '';
+      card.classList.add('active');
+    });
+    void grid.offsetWidth;
+    entering.forEach((card) => {
+      card.style.transition = '';
+    });
+
+    leaving.forEach((card) => {
+      const anim = card.animate(
+        [
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(0.94)' },
+        ],
+        { duration: 220, easing: 'ease-out', fill: 'forwards' }
+      );
+      running.add(anim);
+      anim.onfinish = () => {
+        running.delete(anim);
+        resetLeaving(card);
+        anim.cancel();
+      };
+    });
+
+    // LAST + INVERT + PLAY: staying cards glide to their new slot
+    staying.forEach((card) => {
+      const first = firstRects.get(card);
+      const last = card.getBoundingClientRect();
+      const dx = first.left - last.left;
+      const dy = first.top - last.top;
+      if (!dx && !dy) return;
+      const anim = card.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+        { duration: 520, easing: FILTER_EASE }
+      );
+      running.add(anim);
+      anim.onfinish = () => running.delete(anim);
+    });
+
+    entering.forEach((card, i) => {
+      const anim = card.animate(
+        [
+          { opacity: 0, transform: 'translateY(14px) scale(0.96)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 480, delay: 120 + i * 50, easing: FILTER_EASE, fill: 'backwards' }
+      );
+      running.add(anim);
+      anim.onfinish = () => running.delete(anim);
+    });
+  };
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      if (pill.classList.contains('active')) return;
+      pills.forEach((p) => {
+        p.classList.remove('active');
+        p.setAttribute('aria-pressed', 'false');
+      });
+      pill.classList.add('active');
+      pill.setAttribute('aria-pressed', 'true');
+      moveIndicator(pill);
+      applyFilter(pill.dataset.filter);
+    });
+  });
+}
+
 // ========== DRAG TO SCROLL HELPER ==========
 function initDragToScroll(sliderEl) {
   if (!sliderEl) return;
@@ -380,32 +542,7 @@ function initPage() {
     }
   });
 
-  // Project filters
-  const filterPills = document.querySelectorAll('.filter-pill');
-  const projectCards = document.querySelectorAll('.project-card');
-  filterPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      filterPills.forEach((p) => {
-        p.classList.remove('active');
-        p.setAttribute('aria-pressed', 'false');
-      });
-      pill.classList.add('active');
-      pill.setAttribute('aria-pressed', 'true');
-
-      const filter = pill.dataset.filter;
-      projectCards.forEach((card) => {
-        if (filter === 'all' || card.dataset.category === filter) {
-          card.style.display = '';
-          card.classList.add('active');
-          card.style.opacity = '0';
-          void card.offsetWidth;
-          card.style.opacity = '';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    });
-  });
+  initProjectFilters();
 
   // Drag-to-scroll carousels
   initDragToScroll(document.querySelector('.testimonials-slider'));

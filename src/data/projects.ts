@@ -23,7 +23,7 @@ export const projects: ProjectCardItem[] = [
   },
   {
     slug: 'pablo',
-    name: 'Pablo Gago',
+    name: 'Pablo Gago - Kinesiologo',
     desc: 'Landing page',
     category: 'real',
     image: '/images/webpablo/laptop.webp',
