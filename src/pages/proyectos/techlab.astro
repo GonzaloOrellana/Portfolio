@@ -1,0 +1,178 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+const stack = [
+  'HTML5',
+  'CSS3 (Flexbox, Grid)',
+  'JavaScript (ES6+)',
+  'Fetch API',
+  'localStorage',
+  'Formspree',
+  'GitHub Pages',
+];
+---
+
+<ProjectLayout
+  id="detalle-techlab"
+  title="TechLab Store"
+  description="Tienda online de tecnología que desarrollé como proyecto final del curso de Front-End JS de Talento Tech. Un e-commerce completo, dinámico y responsivo, hecho en JavaScript puro y sin frameworks."
+  tags={[
+    { label: 'E-commerce' },
+    { label: 'Académico', accent: true },
+  ]}
+  metaItems={[
+    { label: 'Stack', value: 'HTML5 · CSS3 · JavaScript' },
+    { label: 'Categoría', value: 'Proyecto Académico' },
+    { label: 'Curso', value: 'Front-End JS - Talento Tech' },
+  ]}
+  metaLinks={[
+    { href: 'https://gonzaloorellana.github.io/proyecto-final-ecommerce-Gonzalo-Orellana/', label: 'Ver Demo' },
+  ]}
+  ctaTitle="¿Querés tu propia tienda online?"
+  ctaDesc="Si necesitás un e-commerce rápido, accesible y a medida para tu marca, hablemos."
+>
+  <!-- Imagen Principal -->
+  <div class="pdetail-image reveal-scale delay-200">
+    <img decoding="async" src="/images/techlab/techlab-portada.webp" alt="TechLab Store - Inicio de la tienda" />
+  </div>
+
+  <!-- El Proyecto -->
+  <div class="pdetail-content reveal-up">
+    <h2>El Proyecto</h2>
+    <p>
+      TechLab Store es el proyecto final del curso de Front-End JS de Talento Tech (Buenos Aires). Es una tienda online
+      de laptops, smartphones, tablets y accesorios pensada para desarrolladores. Empecé con un sitio estático en HTML y
+      CSS y lo convertí en un e-commerce completo, dinámico y responsivo, sin frameworks: todo en JavaScript puro.
+    </p>
+    <div class="pdetail-tags">
+      {stack.map((tech) => <span class="pdetail-tag">{tech}</span>)}
+    </div>
+  </div>
+
+  <!-- Qué Hice -->
+  <div class="pdetail-content reveal-up">
+    <h2>Qué Hice</h2>
+  </div>
+
+  <div class="pdetail-highlights-2 reveal-up">
+    <div class="pdetail-highlight">
+      <h3>Productos desde una API REST</h3>
+      <p>
+        El catálogo no está escrito a mano en el HTML: lo traigo en tiempo real desde la API de DummyJSON con
+        <code>fetch</code> y <code>async/await</code>. Pido las cuatro categorías en paralelo con <code>Promise.all</code>
+        y genero las tarjetas con manipulación del DOM.
+      </p>
+      <p>
+        En el inicio muestro automáticamente los productos con mayor descuento y los mejor calificados. Si la API falla,
+        la página muestra un mensaje y un botón para reintentar.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Catálogo con Búsqueda, Filtros y Orden</h3>
+      <p>
+        En la página de productos se puede buscar por nombre o marca, filtrar por categoría y ordenar por precio,
+        calificación o descuento. Todo se actualiza al instante, sin recargar la página.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Página de Detalle de Cada Producto</h3>
+      <p>
+        Cada tarjeta lleva a su propia página (<code>producto.html?id=...</code>). Ahí leo el id de la URL con
+        <code>URLSearchParams</code> y armo:
+      </p>
+      <ul class="pdetail-list">
+        <li>una galería con miniaturas;</li>
+        <li>la descripción;</li>
+        <li>un selector de cantidad limitado al stock;</li>
+        <li>los datos de envío, garantía y devoluciones;</li>
+        <li>las opiniones de clientes;</li>
+        <li>productos relacionados de la misma categoría.</li>
+      </ul>
+      <p>
+        La API entrega los textos en inglés, así que armé un archivo de traducciones para mostrar descripciones y
+        opiniones en español.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Carrito de Compras</h3>
+      <p>Es un panel lateral desde donde se puede:</p>
+      <ul class="pdetail-list">
+        <li>agregar productos;</li>
+        <li>cambiar cantidades con botones o escribiéndolas;</li>
+        <li>eliminar productos o vaciar el carrito.</li>
+      </ul>
+      <p>
+        Un contador en el header y el total se actualizan en tiempo real. El carrito se guarda en
+        <code>localStorage</code>, así que no se pierde al recargar, al cambiar de página ni al cerrar el navegador, y se
+        sincroniza entre pestañas. También simulé el cierre de compra, que genera un número de pedido con su resumen.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Formulario de Contacto</h3>
+      <p>
+        Lo validé con JavaScript: campos obligatorios, largo mínimo y formato de correo, con mensajes de error debajo de
+        cada campo. El envío se hace a Formspree con <code>fetch</code>, sin recargar la página, y el usuario ve si el
+        mensaje salió bien o no.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Diseño Responsivo</h3>
+      <p>
+        Usé Flexbox para las tarjetas de productos y CSS Grid para las reseñas, más media queries para tablet y celular.
+        En celular, el navbar pasa a una barra con un botón de menú: el menú lateral entra de derecha a izquierda con una
+        animación suave y la página de fondo se difumina para que la atención quede en el menú.
+      </p>
+    </div>
+  </div>
+
+  <!-- Accesibilidad y SEO -->
+  <div class="pdetail-content reveal-up">
+    <h2>Accesibilidad y SEO</h2>
+    <ul class="pdetail-list">
+      <li>
+        Se puede navegar todo el sitio con teclado: hay un enlace para saltar al contenido y un borde de foco visible.
+      </li>
+      <li>El carrito y el menú se cierran con Escape y no dejan que el foco se escape mientras están abiertos.</li>
+      <li>Usé atributos ARIA para lectores de pantalla y respeté la preferencia de reducir animaciones.</li>
+      <li>
+        Para buscadores agregué metaetiquetas y Open Graph, y la página de cada producto actualiza su título y
+        descripción.
+      </li>
+    </ul>
+  </div>
+
+  <!-- Desafíos y Aprendizajes -->
+  <div class="pdetail-content reveal-up">
+    <h2>Desafíos y Aprendizajes</h2>
+  </div>
+
+  <div class="pdetail-highlights-2 reveal-up">
+    <div class="pdetail-highlight">
+      <h3>Mantener la Estética Original al Agregar Funciones</h3>
+      <p>
+        Integré el contenido dinámico reutilizando las clases y el estilo visual que ya tenía el sitio, para que lo nuevo
+        no se notara como un agregado.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Un Carrito Consistente en Todas las Páginas</h3>
+      <p>
+        Centralicé la lógica en un solo <code>script.js</code>, guardé en <code>localStorage</code> solo los datos
+        necesarios y redibujé la interfaz a partir de ese estado cada vez que cambia.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Una Grilla sin Huecos</h3>
+      <p>
+        Calculé el ancho de cada columna con variables CSS para que las filas se completen en cada tamaño de pantalla.
+      </p>
+    </div>
+    <div class="pdetail-highlight">
+      <h3>Accesibilidad Real, no Solo Visual</h3>
+      <p>
+        Aprendí a manejar el foco del teclado en paneles y menús, algo que no se ve a simple vista pero hace la
+        diferencia para muchos usuarios.
+      </p>
+    </div>
+  </div>
+</ProjectLayout>

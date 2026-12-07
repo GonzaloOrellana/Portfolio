@@ -76,6 +76,15 @@ export const projects: ProjectCardItem[] = [
     externalUrl: 'https://zalostore.vercel.app/',
   },
   {
+    slug: 'techlab',
+    name: 'TechLab Store',
+    desc: 'E-commerce',
+    category: 'academic',
+    image: '/images/miniaturas/techlab-portada.webp',
+    imageAlt: 'Inicio de la tienda online TechLab Store',
+    externalUrl: 'https://gonzaloorellana.github.io/proyecto-final-ecommerce-Gonzalo-Orellana/',
+  },
+  {
     slug: 'generador',
     name: 'Generador de Contraseñas',
     desc: 'Programa para generar contraseñas',

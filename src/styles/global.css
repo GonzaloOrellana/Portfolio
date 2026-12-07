@@ -1849,6 +1849,11 @@ body {
   object-position: center;
 }
 
+/* TechLab: la portada es una captura completa del sitio, se muestra entera (con su header) */
+#detalle-techlab .pdetail-image img {
+  aspect-ratio: 16 / 10;
+}
+
 /* Content blocks */
 .pdetail-content {
   width: 100%;
@@ -1935,6 +1940,42 @@ body {
   font-size: 14.5px;
   line-height: 1.6;
   color: #555;
+}
+
+.pdetail-highlight> :is(p, .pdetail-list)+ :is(p, .pdetail-list) {
+  margin-top: 10px;
+}
+
+/* Bullet lists inside detail blocks */
+.pdetail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #444;
+}
+
+.pdetail-list li::marker {
+  color: var(--blue-primary);
+}
+
+.pdetail-highlight .pdetail-list {
+  gap: 4px;
+  font-size: 14.5px;
+  color: #555;
+}
+
+/* Inline code snippets */
+:is(.pdetail-content, .pdetail-highlight) code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  color: #111;
+  white-space: nowrap;
 }
 
 /* 3-Step Flow Strip (Axia) */
